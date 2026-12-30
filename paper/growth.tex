@@ -1,0 +1,2479 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.28in,textheight=8.70in,headheight=16pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxmath}
+\usepackage[final]{microtype}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr,caption}
+\definecolor{ink}{HTML}{173956}
+\definecolor{link}{HTML}{145276}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Long finite covers from capped repetitions},
+ pdfauthor={Research project initiated by Juan Camilo Osorio-Oviedo},
+ pdfsubject={Critical horizons in pinwheel covering}}
+\urlstyle{same}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\setlist{itemsep=2pt,topsep=5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=2em}
+\setlist[itemize]{leftmargin=1.55em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Long finite pinwheel covers}
+\fancyhead[R]{\small\color{ink}Research preprint}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\widowpenalty=8500
+\clubpenalty=8500
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\life}{\lambda}
+\newcommand{\step}{\nu}
+\newcommand{\clog}{\lfloor\log_2 k\rfloor}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\string:#1}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\fontsize{22}{26}\selectfont\bfseries
+Long finite pinwheel covers\\[2pt]from capped repetitions\par}
+\vspace{12pt}
+{\normalsize Research project initiated by Juan Camilo Osorio-Oviedo\par}
+\vspace{2pt}
+{\small 30 December 2026 \enspace\textperiodcentered\enspace Preprint awaiting human review\par}
+\end{center}
+
+\begin{abstract}
+The critical horizon \(f(k)\) is the least length such that a pinwheel
+team of \(k\) agents covering that many consecutive slots can cover
+all of \(\Z\). We prove
+\[
+  \log_2 f(k)\ \ge\
+  \floor{\frac{(k-\ell-2)^2}{4}}+
+  \floor{\frac{3\ell+8}{2}},\qquad
+  \ell=\clog,\quad k\ge12.
+\]
+This raises the leading quadratic coefficient in the known lower
+bound from \(1/20\) to \(1/4\). We implement a restriction on the
+length of a string of minimum gaps by changing only ordinary periods.
+A dyadic partition then provides \(d\) new binary digits of phase
+choice at a cost of \(d+1\) agents. For iterations using exact
+residue partitions from a fixed seed we obtain a matching upper
+bound through the \(k\log k\) term. A proof by hand gives both
+asymptotic terms in the lower bound. A second construction, verified
+in Lean~4, gives the displayed constants. We also study the number
+and period lengths of schedules needed to serve all feasible teams.
+\end{abstract}
+
+\section{The critical horizon}
+
+A team \(A=(a_1,\ldots,a_k)\) has positive integer periods.
+A cover of an interval of integers assigns one agent to each slot,
+with any two visits by agent \(i\) at distance at least \(a_i\).
+Labels are distinct even when periods agree. An unused agent is
+allowed. The lifetime \(\life(A)\) is the supremum of the lengths
+of finite intervals that \(A\) can cover. It is infinite precisely
+when \(A\) can cover \(\Z\), by compactness or the finite state
+argument of Jalan~\cite[Lemma~2.3]{J}. In his notation,
+\[
+ f(k)=1+\max\{\life(A): |A|=k,\ \life(A)<\infty\}.
+\]
+The maximum exists by \cite[Theorem~3.5]{J}. Jalan's Problem~2 in
+Section~8 asks for the growth of \(f(k)\) and, in particular,
+whether \(f(k)/2^k\) stays bounded. It also asks for
+Conjecture~3.8 on \((3,4,5,6,7)\).
+
+The exact lifetime \(34\) for that list and an ensuing tripling
+construction already settle the conjecture and disprove boundedness
+\cite{Tripling}. A subsequent public note~\cite{Tensor} gives
+\[
+ \frac{k^2}{20}-\frac54\ \le\ \log_2 f(k)\ \le\ 7\cdot 2^k
+ \qquad (k\ge10)
+\]
+using a five-agent example~\cite{Tripling} for the lower bound.
+We retain its potential framework and one-agent amplification.
+The issue is how many independent phase choices can be produced
+per agent before amplification. Tensoring its example adds one bit
+for five agents. We produce \(a\) bits using \(a+O(\log a)\) agents.
+
+\begin{theorem}\label{thm:main}
+For \(k\ge12\) and \(\ell=\clog\),
+\begin{equation}\label{eq:main}
+ \log_2 f(k) \ \ge\
+ \floor{\frac{(k-\ell-2)^2}{4}}+
+ \floor{\frac{3\ell+8}{2}} .
+\end{equation}
+In particular \(\log_2 f(k)\ge k^2/4-(k/2)\log_2 k-O(k)\).
+\end{theorem}
+
+The construction gives a parametric form that can be stronger.
+It allows us to choose how many agents to spend on producing
+phases before we begin amplification.
+
+\begin{theorem}\label{thm:param}
+For integers \(s\ge0\), \(4\le a\le 3\cdot2^s+1\) and \(k\ge a+4+s\),
+there is a \(k\)-agent team with distinct periods and finite lifetime satisfying
+\begin{equation}\label{eq:param}
+ \life(A)+1\ \ge\
+  825\cdot2^{a-4}\cdot 3^s (2^a+1)^{k-(a+4+s)} .
+\end{equation}
+\end{theorem}
+
+Both results use an eight-agent team with sixteen phases.
+A six-agent team can instead be treated entirely by hand.
+It gives \(\log_2 f(k)\ge\floor{(k-\clog-4)^2/4}+7\)
+for \(k\ge18\). We develop this variant first, then give the
+finite certificate for the stronger seed.
+
+The proof computes the \emph{exact} lifetime of each constructed
+team. Theorem~\ref{thm:limit} shows that both asymptotic terms
+are optimal for a class of iterations that includes ours.
+The asymptotic order over all teams remains open.
+Section~\ref{sec:reduce} gives an exact reduction for arbitrary
+extensions and solves the optimization over at most three new agents.
+Sections~\ref{sec:frontier} and~\ref{sec:exact} treat the number
+of schedules needed for all feasible teams and exact small sizes.
+
+\section{Phases at unoccupied slots}\label{sec:phases}
+
+A partial cover assigns some slots and leaves the others empty.
+We call an empty slot a hole. A finite string of holes
+\(x_0<x_1<\cdots<x_h\) specifies the entire interval from the first
+to the last hole. All intervening slots outside this list must be
+covered. We can take \(x_0=0\) by translation.
+Let \(P\subset\Z_{\ge0}\) be finite, with minimum zero and maximum
+\(R\). Throughout, \(L\) is a positive integer with \(2R+1\le L\).
+
+We use the following finite form of the potential and template
+conditions in~\cite{Tensor}. Say that a team has parameters
+\((L,P)\) if it has both properties below.
+\begin{description}[leftmargin=2.55em,labelwidth=1.9em]
+\item[(U)] For every partial cover as above there are phases \(p_i\in P\)
+such that for all \(0\le i\le j\le h\),
+\[
+                 x_j-x_i\le L(j-i)+p_j-p_i .
+\]
+\item[(T)] For every finite list \(p_0,\ldots,p_h\in P\) there exists
+a partial cover with \(x_i=Li+p_i-p_0\).
+\end{description}
+We only need existence of a realization for each list in (T).
+The stronger requirement of a fixed word per ordered pair, valid
+under arbitrary concatenation, implies this condition. In (U) a
+single assignment must work for all pairs. One may equivalently
+check adjacent pairs with that same assignment.
+
+\begin{lemma}\label{lem:life}
+A team with parameters \((L,P)\) has lifetime \(L+R-1\).
+\end{lemma}
+\begin{proof}
+Place a hole at each end of a covered word, just outside it. By (U)
+the distance between them is at most \(L+R\). Phases \(0,R\) in
+(T) give equality.
+\end{proof}
+
+For a finite alphabet define its separation number
+\[
+ \step_P(e)=\max\{|S|: S\subseteq P,\ |p-q|\ge e
+       \text{ for distinct }p,q\in S\}\qquad(e\ge1).
+\]
+The following rule is the main way we use these numbers. A
+\emph{capped} agent has a spacing \(b\ge1\) and a cap \(r\ge1\).
+The spacing rule is unchanged. At most \(r\) visits may form a
+string with all gaps equal to \(b\). Equivalently, assign each visit
+a rank in \(\{0,\ldots,r-1\}\) that increases strictly across every
+gap of length \(b\). One implication follows by counting ranks.
+For the other, rank each visit by the number of preceding gaps in
+its current string. The definitions of (U) and (T) apply to such
+teams with the added cap constraints.
+
+
+\begin{theorem}[Implementing capped agents]\label{thm:implement}
+Let the old team have parameters \((L,P)\), and let a second team
+with parameters \((K,Q)\) consist of capped agents \((b_i,r_i)\).
+For every \(i\) choose \(1\le e_i\le L-R\) with
+\(\step_P(e_i)=r_i\). Adjoin ordinary agents of periods \(Lb_i+e_i\)
+to the old team. The resulting ordinary team has parameters
+\[
+                       (LK,\ P+LQ).
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(S=\max Q\). The new range is \(R+LS\), and
+\(2(R+LS)+1\le L(2S+1)\le LK\). Each phase has a unique
+representation since \(R<L\).
+
+For (U), erase the new agents from a partial cover. Let the resulting
+holes be \(y_0<\cdots<y_n\), with simultaneous phases \(a_j\in P\)
+from (U). The original holes are \(x_i=y_{z_i}\), where
+\(0=z_0<\cdots<z_h=n\). On the index interval \([0,n]\), keep exactly
+the new agents, using index \(j\) for a visit at \(y_j\). The holes
+of this compressed word are the \(z_i\).
+
+For uses of agent \(i\) at indices \(u<v\),
+\[
+       Lb_i+e_i\le y_v-y_u\le L(v-u)+a_v-a_u .
+\]
+Since \(R<L\), we have \(v-u\ge b_i\). At equality the phase rises
+by at least \(e_i\). Hence a tight string has at most \(r_i\) visits.
+The compressed word obeys the cap rules. Take \(q_i\in Q\) from
+its property (U). Then
+\[
+ x_j-x_i\le L(z_j-z_i)+a_{z_j}-a_{z_i}
+ \le LK(j-i)+(a_{z_j}+Lq_j)-(a_{z_i}+Lq_i).
+\]
+This proves (U).
+
+For (T), take arbitrary desired phases \(p_i+Lq_i\).
+Use the capped team's (T) for the \(q_i\), obtaining a word with
+holes \(z_i=Ki+q_i-q_0\). Set \(a_{z_i}=p_i\).
+For each new agent separately choose \(r_i\) increasing phases in
+\(P\) with adjacent differences at least \(e_i\). On every tight
+string assign these phases in order, starting again at the least
+one on the next string. Every occupied index has exactly one label,
+so these assignments never conflict.
+
+Apply (T) of the old team to the \(a_j\). At its holes
+\(y_j=Lj+a_j-a_0\) insert the new visits. For a tight gap the
+phase rise ensures the required separation. For every larger gap
+the elapsed time is at least \(L(b_i+1)-R\ge Lb_i+e_i\). The
+remaining holes have positions \(LKi+(p_i+Lq_i)-(p_0+Lq_0)\).
+\end{proof}
+
+For clarity, this argument also contains two previous operations
+from~\cite{Tensor}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If the second team is ordinary, use periods
+\(L(b_i-1)+R+1\). A compressed gap of at most \(b_i-1\) is
+impossible by (U). A gap of at least \(b_i\) is always sufficient
+in (T), since \(Lb_i-R\ge L(b_i-1)+R+1\). Thus the parameters
+again multiply to \((LK,P+LQ)\).
+\item A single capped agent \((1,c)\) has parameters
+\((c+1,\{0\})\). Runs have length at most \(c\), and blocks of
+\(c\) visits separated by a hole attain the bound. If
+\(\step_P(e)=c\) for \(1\le e\le L-R\), one new period \(L+e\)
+therefore multiplies \(L\) by \(c+1\), preserving \(P\). The
+case \(e=1\) is the one-agent amplification of~\cite{Tensor}.
+\end{enumerate}
+
+\section{A block producing many phases}\label{sec:block}
+
+Put \(D=2^d\), with \(d\ge0\). Use one distinguished agent of
+spacing \(D\), called the critical agent, and one further agent at
+each of \(2,4,\ldots,D\). When \(d=0\) there is only the critical
+agent. Distinguish the two labels of spacing \(D\) when \(d>0\).
+For any label of spacing \(b\) let \(c_b=D/b\). The sum of these
+quantities over all labels, including the critical one, is \(D\).
+
+\begin{theorem}[Dyadic block]\label{thm:block}
+Let the critical cap be \(m\ge3\), and choose the other caps so that
+\begin{equation}\label{eq:caps}
+                (m+1)c_b\ \le\ r_b\ <\ (2m-1)c_b .
+\end{equation}
+This capped team has parameters
+\[
+                    K=mD+1,\qquad Q=\{0,\ldots,D-1\}.
+\]
+\end{theorem}
+
+\begin{proof}
+For (T), paint the integers periodically. Assign multiples of \(D\)
+to the critical agent. For \(b=2^j\) with \(1\le j\le d\), assign
+the residue \(2^{j-1}\bmod 2^j\) to the agent of spacing \(b\).
+These classes partition the integers. For successive phases \(p_i\)
+and \(p_{i+1}\), use the portion
+\[
+                  imD+p_i < t \le (i+1)mD+p_{i+1}
+\]
+of this painting and follow it by one hole. Start with a hole at
+zero. A painted coordinate \(t\) in portion \(i\) is placed at
+\(t+i-p_0\), so the next hole lies at
+\((i+1)(mD+1)+p_{i+1}-p_0\). The portion contains
+exactly \(m\) multiples of \(D\) and at most \((m+1)c_b\) visits
+of any other label. Across an inserted hole the distance between
+successive visits of any label increases strictly, resetting its
+cap. The hole distances are \(mD+1+p_{i+1}-p_i\).
+
+For (U), a run means all occupied slots between successive holes.
+It may have length zero. The key estimate is that every \(s\ge1\)
+consecutive runs contain at most
+\begin{equation}\label{eq:excess}
+                           smD+D-1
+\end{equation}
+occupied slots. Suppose otherwise and take a violating string with
+\(s\) least. On deleting one of these runs, the portions to its left
+and right each satisfy the estimate, also valid for zero runs.
+Thus every run in the string has length at least
+\[
+               smD+D-(s-1)mD-2(D-1)=(m-1)D+2 .
+\]
+
+Deleting two \emph{adjacent} runs and using the estimate on the
+two complementary strings gives an additional constraint. If the
+lengths of the adjacent runs are \(n_1,n_2\), then
+\begin{equation}\label{eq:neighbors}
+                n_1+n_2\ge (2m-1)D+2 .
+\end{equation}
+This adjacent-pair bound allows a smaller critical cap than one gets
+by using the single-run estimate twice.
+
+In any \(D\) consecutive occupied slots the capacities \(c_b\) are
+all attained, since their sum is \(D\). Split such a block into
+\(c_b\) successive cells of length \(b\). Each contains exactly one
+visit of that label. In a run of length at least \(2D\), any internal
+\(b\)-slot interval can be taken as the first or the last cell of
+a \(D\)-slot block within the run. If it cannot be extended to
+the right to form such a block, its right endpoint is already at
+least \(D\) slots into the run, allowing extension to the left.
+It follows that consecutive
+visits inside our runs are exactly \(b\) apart. In particular the
+critical agent appears at most \(m\) times per run.
+
+Consider a noncritical label and an internal hole. If the gap across
+that hole were exactly \(b\), all visits in the two adjacent runs
+would make one tight string. There would be at most \(r_b\) visits,
+with the first in the first \(b\) positions and the last in the
+last \(b\) positions. Counting the hole as well, this gives
+\[
+       n_1+n_2+1\le (r_b+1)b-1\le(2m-1)D-1,
+\]
+contrary to~\eqref{eq:neighbors}. Thus every such gap exceeds \(b\).
+Delete the \(s-1\) internal holes. Each noncritical label is present
+in every run, so its ordinary spacings still hold after deletion.
+
+Now take just the first \((sm+1)D\) occupied slots of the contracted
+word. The noncritical labels can fill at most \((sm+1)(D-1)\) of
+them. The critical one can contribute at most \(sm\). The sum falls
+short by one. This proves~\eqref{eq:excess}.
+
+Finally take \(p_j=\max_{0\le i\le j}(x_j-x_i-K(j-i))\).
+The term \(i=j\) and~\eqref{eq:excess} give \(0\le p_j\le D-1\).
+Extending a maximizing interval ending at \(i\) to \(j\) gives
+\(p_j\ge p_i+x_j-x_i-K(j-i)\), as required.
+\end{proof}
+
+The argument uses only a partition into arithmetic progressions
+with spacings dividing \(D\), with one distinguished class of spacing
+\(D\). The dyadic choice gives \(D\) phases from \(1+\log_2 D\) agents.
+
+
+\section{A finite starting example}\label{sec:seed}
+
+\begin{lemma}\label{lem:seed}
+The ordinary team \((3,5,6,7,8,12)\) has parameters
+\((25,\{0,\ldots,6\})\). In particular its lifetime is exactly \(30\).
+\end{lemma}
+
+We give a direct proof using short words. A second proof, by a
+finite certificate, is used for formal verification. Name the
+labels \(A,B,C,D,E,F\) in increasing order of period.
+Write \(\overline{Z}\) for the reversal of a word \(Z\).
+
+\subsection{Two words and a moving hole}
+
+Put
+\[
+ X=\texttt{ADBACEABDAC},\qquad W=\texttt{AEBACDABEAC}.
+\]
+The word \(XFWFX\) violates just one gap. The two \(E\)'s in
+\(W\), at positions \(2\) and \(9\), are seven slots apart.
+Indeed, the gaps for \(A,C,F\) are constant at \(3,6,12\),
+respectively. Those for \(B\) alternate between \(5\) and \(7\),
+those for \(D\) are \(7,9,8,7\), and those for \(E\) are \(8,7,9\).
+Insert a hole after any of the first \(2\) through \(8\) letters
+of \(W\). The hole repairs this one gap.
+
+More precisely, in the doubly infinite repetition of \(XFWF\),
+put one hole in each copy of \(W\), after \(2+p_i\) letters,
+where \(0\le p_i\le6\) is arbitrary. All gaps now hold, since
+successive displayed words \(XFWFX\) overlap in \(X\) and the
+\(F\)'s also have the required separation across \(X\).
+The successive hole distances are \(25+p_{i+1}-p_i\). This
+proves (T) of Lemma~\ref{lem:seed}.
+
+\subsection{What can occur on the two sides of a hole?}
+
+\begin{lemma}\label{lem:wings}
+A word without \(F\) has length at most \(11\). At length \(11\)
+it is \(X\) or \(\overline X\). A word with all six labels available
+contains at most two occurrences of \(F\).
+\end{lemma}
+\begin{proof}
+In six slots using just \(A,B,C,D\), the counts must be \(2,2,1,1\).
+The two \(B\)'s are at positions \(1,6\) and the two \(A\)'s at
+\(2,5\). A seventh slot is impossible by sliding the window once.
+Thus \(E\) can occur at most once in a word without \(F\).
+If a six-letter piece precedes \(E\), at most two letters can follow
+it. After \(\texttt{BACDABE}\) the only possible continuation of
+length two is \(\texttt{AC}\), and it stops there. After
+\(\texttt{BADCABE}\) only \(\texttt{A}\) is possible.
+Reversal gives the same bound on the other side.
+
+A word of length at least \(11\) without \(F\) must therefore
+consist of two five-letter pieces separated by \(E\).
+Each piece contains two \(A\)'s and one each of \(B,C,D\).
+Number the positions on each side by distances \(1,\ldots,5\)
+from \(E\). The two \(A\)'s on a side occupy \((1,4),(1,5)\)
+or \((2,5)\). One side must have \((2,5)\) since position one
+cannot be used by \(A\) on both sides. The six distances occupied
+by \(B,C,D\) thus sum to at most \(30-7-5=18\).
+They must sum to at least \(5+6+7=18\). The other \(A\)-pair
+is consequently \((1,4)\), and the distances for \(D,C,B\) must
+pair up as \((4,3),(1,5),(3,2)\) in that order of sides.
+This gives precisely \(X\) and its reverse.
+
+Between consecutive \(F\)'s there must be one of these two words.
+After \(FXF\), the next letters, up to three, can only come from
+\(A,B,E\). After \(F\overline X F\) the first letter, if present,
+must be \(C\), and the following three can only come from \(A,B,E\).
+Neither possibility allows another intervening word of length
+\(11\), since \(X\) starts with \(\texttt{AD}\) and
+\(\overline X\) with \(\texttt{CAD}\).
+\end{proof}
+
+Consider any run with two \(F\)'s. Read its ends outwards from
+the two \(F\)'s. On the side following \(F\overline X F\)
+in that reading direction, discard the initial \(C\) if present.
+This discards at most one letter over the two ends of a run.
+Call the remaining words \emph{wings}. A wing has no \(F\). If it has at least three
+letters, it begins with a permutation of \(A,B,E\). A shorter wing
+uses distinct letters from this set. No \(C\) occurs among the
+first four letters. These restrictions follow
+from the last visits in \(X\) and \(\overline X\) as above.
+
+Each wing has length at most eight. In a prefix of length nine,
+\(C,D\) could occur just once each, \(A\) at most three times
+and \(B\) at most twice. This forces two \(E\)'s at positions
+\(1,9\), three \(A\)'s at \(2,5,8\) and a first \(B\) at \(3\)
+with no place left for the second one.
+
+\begin{lemma}\label{lem:wingjoin}
+Suppose two wings of lengths \(u,v\), read towards a common
+hole from opposite sides, meet at that hole. Then \(u+v\le10\).
+If only the first word is a wing and the second is any word
+without \(F\), then \(u+v\le16\).
+\end{lemma}
+\begin{proof}
+For the first assertion, suppose \(u+v\ge11\). Both wings have
+length at least three. The combined word, including its hole,
+begins and ends with permutations of \(A,B,E\). Delete these
+two triples and number the remaining \(q=u+v-5\) slots from
+\(1\) to \(q\), so \(6\le q\le11\). The \(q-1\) occupied slots
+use only \(A,B,C,D\), since a wing has at most one \(E\).
+The \(B\)'s lie in \([3,q-2]\), and the \(C\)'s in \([2,q-1]\).
+Also \(A\) at \(1\) excludes \(B\) at \(3\), since each would
+require the first place in the deleted triple. The reversed
+restriction holds at the other end.
+
+The upper bounds on counts from these intervals and the spacings
+are
+\[
+\begin{array}{c@{\quad}rrrr@{\qquad}l}
+\toprule
+q&A&B&C&D&\text{sum}\\
+\midrule
+6&2&1&1&1&5\\
+7&3&1&1&1&6\\
+8&3&1&1&2&7\\
+9&3&1&2&2&8\\
+10&4&2&2&2&10\\
+11&4&2&2&2&10\\
+\bottomrule
+\end{array}
+\]
+All counts must attain their bounds except for one unit at \(q=10\).
+\begin{itemize}
+\item For \(q=6\), take \(B\) at \(3\) by reversal. The two
+\(A\)'s must occupy \(2\) and one of \(5,6\). From either end
+the nearest \(A\) is at distance at most two into the middle,
+and \(B\) at most four. Thus both deleted triples have \(A,B\)
+in their two outermost positions. The two \(E\)'s are only
+seven apart.
+\item For \(q=7\), \(A\) occupies \(1,4,7\), excluding \(B\)
+from every possible position. For \(q=8\), the two \(D\)'s
+take the endpoints, leaving no room for three \(A\)'s.
+For \(q=9\), \(C\) takes \(2,8\) and \(D\) must take \(1,9\),
+again excluding three \(A\)'s.
+\item For \(q=10\), four \(A\)'s force both endpoints,
+allowing just one \(B\). The two \(D\)'s must then take
+\(2,9\), leaving no room for two \(C\)'s. With only three \(A\)'s,
+the two \(B\)'s take \(3,8\), forcing \(C\) at \(2,9\)
+and \(D\) at \(1,10\). Only \(4,\ldots,7\) remain.
+\item For \(q=11\), each of \(B,C,D\) needs a position in the
+first four and in the last four slots. Each of those groups and
+the middle three slots allow at most one \(A\).
+\end{itemize}
+This proves the first assertion.
+
+For the second, if \(u+v\ge17\), shorten the ordinary word at
+its far end until \(v=17-u\). The only possibilities are
+\((u,v)=(6,11),(7,10),(8,9)\). Call the ordinary word \(T\),
+read away from the hole.
+\begin{itemize}
+\item If \(u=6\), \(T\) is \(X\) or \(\overline X\). Reading
+backwards across the hole from \(T\) gives the same restrictions
+on the following letters as in Lemma~\ref{lem:wings}, since a
+hole and an \(F\) both use one slot. Thus the six-letter wing
+begins with a permutation of \(A,B,E\), and from its opposite
+end it begins with such a permutation, possibly preceded by \(C\).
+Without the optional \(C\) the triples would be disjoint, requiring
+two \(E\)'s. With it, they intersect only at position three,
+which must therefore be \(E\). The two \(B\)'s are then at most
+four apart.
+\item For \(u=7\), both \(C,D\) occur in the wing. Otherwise
+it needs three \(A\)'s and two \(B\)'s. The \(A\)'s would take
+\(1,4,7\), leaving a span of only four for the two \(B\)'s. Neither \(C\) nor \(D\) can occur in the
+first two positions of \(T\), as their positions in the wing
+are at least five and four respectively. Nor can \(E\), since
+this would leave at least eight slots on its far side without
+\(E,F\). Hence \(T\) begins with \(A,B\) in some order.
+A second \(B\) in the wing would be at position six or later,
+too close. This forces three \(A\)'s in the wing, ending in \(A\),
+so \(T\) starts with \(\texttt{BA}\). With the first \(A\) at two,
+there is room for at most three. To reach ten letters requires three
+\(A\)'s, two each of \(B,C,D\) and one \(E\). The first \(D,C\) must be at positions \(3,4\), and both
+would have to recur at \(10\).
+\item For \(u=8\) the wing needs three \(A\)'s and two \(B\)'s,
+and one each of \(C,D,E\). The first letter of \(T\) must be
+\(A\). Indeed the second \(B\) is at position six or later,
+\(C,D\) are at positions at least five and four, and \(E\)
+cannot be first in a word of length nine. The wing cannot end
+in \(A\), so its three \(A\)'s are at \(1,4,7\) and the last
+\(B\) at \(8\). In \(T\), \(C,D\) cannot both repeat, since
+they would need to start at \(3,2\) and both return at \(9\).
+Consequently \(T\) needs three \(A\)'s and two \(B\)'s. Its
+two \(B\)'s are forced to \(4,9\), the \(A\)'s to \(1,5,8\).
+No label among \(C,D,E\) can repeat in the remaining
+positions \(2,3,6,7\).
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Completion of the proof of Lemma~\ref{lem:seed}]
+We show that every string of \(s\) consecutive runs between holes
+has at most \(24s+6\) visits. Call a run marked if it contains
+two \(F\)'s. Every unmarked run has length at most \(23\).
+A marked run contributes at most \(14\) visits besides its two
+wings, counting the two \(F\)'s, the intervening eleven letters
+and at most one discarded \(C\).
+
+Between successive marked runs with \(j\) unmarked runs in
+between, the two inward-facing wings and all those unmarked
+runs contribute at most \(10+24j\). For \(j=0\) this is
+Lemma~\ref{lem:wingjoin}. If one of the intervening runs has
+no \(F\), allow eight per wing to obtain \(8+8+11+23(j-1)\). Otherwise
+all \(j\ge1\) intervening runs have a single \(F\). Pair each
+inward-facing wing with the adjacent piece up to the next \(F\).
+The other \(2(j-1)\) pieces have length at most eleven each.
+Counting also the \(j\) single visits of \(F\), this gives at most
+\[
+                  2\cdot16+22(j-1)+j\le10+24j
+\]
+by the second part of Lemma~\ref{lem:wingjoin}.
+
+If there are \(r\ge1\) marked runs, sum these estimates, allowing
+eight for each exterior wing and \(24\) for any exterior unmarked
+run. The total is at most
+\[
+                  14r+16+10(r-1)+24(s-r)=24s+6 .
+\]
+For \(r=0\) the claim is immediate. As in the proof of
+Theorem~\ref{thm:block}, assign to hole \(j\) the phase
+\(p_j=\max_{0\le i\le j}(x_j-x_i-25(j-i))\). The estimate and
+the term \(i=j\) give \(0\le p_j\le6\). For any \(i\le j\),
+extending a maximizing interval for \(p_i\) to \(j\) gives
+\(p_j\ge p_i+x_j-x_i-25(j-i)\). This proves (U) simultaneously
+for all pairs. Together with
+the moving-hole construction this proves the lemma.
+\end{proof}
+
+\section{Iteration and exact lifetimes}\label{sec:iteration}
+
+For an interval \(I_H=\{0,\ldots,H-1\}\) we have
+\(\step_{I_H}(e)=\ceil{H/e}\), by equally spaced points and the
+diameter bound. When the old alphabet has range \(R<L\),
+two more elementary rules are useful.
+\begin{lemma}\label{lem:digits}
+For alphabets \(P,Q\) with \(\min P=\min Q=0\), \(\max P=R<L\),
+\begin{align*}
+ \step_{P+LQ}(Le)&=\step_Q(e) &&(e\ge1),\\
+ \step_{P+LI_H}(e)&=H\step_P(e) &&(1\le e\le L-R).
+\end{align*}
+\end{lemma}
+\begin{proof}
+In the first line, two high digits at distance at most \(e-1\)
+can yield a total gap of at most \(L(e-1)+R<Le\). Taking every
+low digit zero gives the reverse bound. In the second line each
+high digit contributes one copy of \(P\), and consecutive copies
+have minimum gap \(L-R\).
+\end{proof}
+All separations below have capacity at least two. A separation
+with capacity at least two is at most the range and hence at most
+\(L-R\) in its own system. This also justifies using the second
+rule repeatedly.
+
+
+\begin{lemma}\label{lem:three}
+If \(P\) has positive range \(R\), \(2R+1\le L\) and \(d\ge2\),
+then the enlarged alphabet \(P+LI_{2^d}\) realizes capacity three.
+\end{lemma}
+\begin{proof}
+If \(H=2^d\ge8\), use step \(L\ceil{H/3}\) in
+Lemma~\ref{lem:digits}. Indeed \(2\ceil{H/3}<H\le3\ceil{H/3}\).
+If \(H=4\), step \(L+R\) works. The points \(0,L+R,3L\) are
+sufficiently separated, whereas four points would have span at
+least \(3(L+R)>3L+R\).
+\end{proof}
+
+\subsection{A construction by hand}\label{sec:manual}
+
+\paragraph{The first two blocks.}
+Starting with the six-agent team of Lemma~\ref{lem:seed}, use
+Theorem~\ref{thm:implement} twice. The table gives the two
+critical agents first within their respective blocks. All periods
+in the last column are ordinary physical periods.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\(L\)&\(D\)&\(m\)&\(b\)&Cap&\(e\)&\(Lb+e\)\\
+\midrule
+25&2&3&2&3&3&53\\
+  && &2&4&2&52\\
+\midrule
+175&4&6&4&6&3&703\\
+   && &4&8&2&702\\
+   && &2&14&1&351\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first block the capacities follow from \(I_7\).
+The intermediate alphabet is \(I_7+25I_2\), which doubles the
+capacities at steps \(1,2,3\). For the second block the
+noncritical caps are \(8,14\), within the required intervals
+\([7,11)\) and \([14,22)\). We obtain an eleven-agent team with
+\[
+             L_0=4375,\qquad
+             P_0=I_7+25I_2+175I_4,\qquad R_0=556 .
+\]
+We say an alphabet carries \(a\) binary digits when it
+realizes all capacities \(2^j\) for
+\(1\le j\le a\). Here \(P_0\) carries three digits. Steps
+\(350,175,25\) give \(2,4,8\), respectively. It realizes
+capacity three as well, by Lemma~\ref{lem:three}.
+
+
+\paragraph{Adding a block.}
+Suppose the current alphabet carries \(a\ge3\) digits and can realize
+three. Choose \(1\le d\le a-1\). For the dyadic block of size \(D=2^d\)
+take \(m=3\) and \(r_b=4D/b\) for every noncritical agent. The caps
+satisfy~\eqref{eq:caps} and the required powers of two run from
+\(2^2\) through \(2^{d+1}\). The new length and alphabet are
+\[
+               L'=L(3\cdot2^d+1),\qquad P'=P+LI_{2^d}.
+\]
+They cost \(d+1\) additional agents. For \(1\le j\le d\), use
+the high-digit separation \(L2^{d-j}\) to realize \(2^j\).
+For \(d<j\le a+d\), a separation previously giving \(2^{j-d}\)
+now gives \(2^j\), by the second line of Lemma~\ref{lem:digits}.
+Thus \(P'\) carries \(a+d\) digits. If \(d\ge2\) it again
+admits capacity three by Lemma~\ref{lem:three}.
+
+\begin{proposition}\label{prop:manual}
+For \(3\le a\le 2^{s+1}+1\), \(s\ge0\) and \(k\ge a+8+s\),
+some \(k\) distinct periods give finite lifetime satisfying
+\begin{equation}\label{eq:manual}
+ \life(A)+1\ge 4375\cdot2^{a-3}(7\cdot2^a+1)^{k-(a+8+s)} .
+\end{equation}
+Consequently \(\log_2 f(k)\ge\floor{(k-\clog-4)^2/4}+7\)
+for all \(k\ge18\).
+\end{proposition}
+\begin{proof}
+Start at \(a=3\) and use \(d=a-1\) for each full step.
+The new width is \(2a-1\), so after \(s\) full steps the
+width is \(2^{s+1}+1\). Every full step has \(d\ge2\). To reach a
+prescribed width, stop on reaching it, shortening only the last
+step if necessary. A shortened step need not provide capacity
+three. Write \(d_1,\ldots,d_t\) for the increments actually
+used. Then \(t\le s\), \(\sum d_i=a-3\), and
+\[
+ |A_{\rm pre}|=11+\sum_i(d_i+1)=a+8+t,\qquad
+ L_t=4375\prod_{i=1}^t(3\cdot2^{d_i}+1)\ge4375\cdot2^{a-3}.
+\]
+The range obeys \(R_i=R_{i-1}+(2^{d_i}-1)L_{i-1}\), with \(R_0=556\).
+
+Use the remaining \(k-a-8-t\) agents for amplification with \(e=1\).
+Every step multiplies the current length parameter by
+\(7\cdot2^a+1\) and preserves the alphabet. By Lemma~\ref{lem:life}
+the resulting team has exact lifetime
+\begin{equation}\label{eq:exact}
+   \life(A)=L_t(7\cdot2^a+1)^{k-a-8-t}+R_t-1 .
+\end{equation}
+All periods are distinct. Inductively, the old periods are at most
+\(L\), while the new ones lie in \((L,(D+1)L]\), below or at the
+new length parameter. Distinct compressed spacings give disjoint
+intervals for the new periods. The two labels of spacing \(D\)
+have different caps and hence different separations. The same
+induction applies in amplification, with \(D=1\) and a single new
+label. This proves~\eqref{eq:manual}.
+
+
+Put \(\ell=\clog\), \(s=\ell-1\), \(n=k-\ell-4\),
+\(x=\floor{n/2}\), and \(a=x-2\). For \(k\ge18\),
+\(k-\ell\ge14\), so \(a\ge3\). Also \(a<k/2<2^\ell\) and
+\(k-a-8-s=n-x-1\ge0\). Since \(4375\ge2^{12}\) and
+\(7\cdot2^a+1\ge2^{a+2}\), inequality~\eqref{eq:manual} gives
+\[
+ \log_2 f(k)\ge a+9+(a+2)(k-a-8-s)
+   =7+x(n-x)=7+\floor{n^2/4} .
+\]
+\end{proof}
+
+\subsection{An eight-agent certificate}\label{sec:strong}
+
+The next team has a shorter lifetime than the eight-agent
+team from two amplifications of Lemma~\ref{lem:seed}. Its
+advantage is the greater number of phases available for subsequent
+amplification.
+
+\begin{lemma}\label{lem:strong}
+The team
+\[
+                         (3,4,6,8,13,16,18,56)
+\]
+has parameters \((825,I_{16})\).
+\end{lemma}
+\begin{proof}
+We give the verification rules for the two plain-text tables
+in the directory \texttt{strong}. A state \(z\) records how
+many slots each label must still skip. The transition \(H\)
+at a hole decreases each positive entry by one.
+A visit \(T_i\) is permitted when \(z_i=0\). It has the
+same effect as \(H\) except that entry \(i\) becomes \(a_i-1\).
+If \(z\le z'\), any action allowed from \(z'\) is allowed
+from \(z\), and its successors are ordered in the same way.
+
+\emph{Upper bound.} Each row of \texttt{upper.txt} contains
+a score \(v\), eight waits \(z\), and nine row indices, one
+per visit and one for a hole. The first row, numbered zero,
+has zero waits and score zero. The checker requires
+\(0\le v\le839\) and \(0\le z_i<a_i\). An unavailable visit
+has index \(-1\). For every other entry, the target row
+\((v',z')\) must satisfy
+\[
+\begin{array}{rll}
+ \text{visit }i& z'\le T_i(z),& v'\ge v+1,\\
+ \text{hole}& z'\le H(z),& v'\le15,\quad v\le v'+824 .
+\end{array}
+\]
+There are \(10\,542\) rows and \(33\,615\) transitions.
+These inequalities suffice since a row with smaller waits
+can follow every future action of the simulated cover.
+Start at row zero after the initial hole and follow the indicated
+indices. Take as phase the score just after each hole.
+Across a distance \(g\) between holes there are \(g-1\)
+visits and one hole, so the phase increases by at least
+\(g-825\). Summing proves (U).
+
+\emph{Realization.} Each \(p\in I_{16}\) has a state \(z(p)\).
+In \texttt{lower.txt} the first seven entries are encoded by
+a mixed-radix integer, with the period \(3\) coordinate least
+significant. The last entry is \(15-p\).
+Words are over the letters \texttt{A} through \texttt{H} in
+order of period. The checker verifies the following identities
+by walking the words.
+\begin{itemize}
+\item A word \(X_p\) of length \(55-p\) goes from \(z(p)\)
+to the same state for every \(p\).
+\item From that state a common word \(W\) of length \(730\)
+is legal. It consists of thirteen pieces ending in
+\texttt{H}.
+\item From the end state of \(W\), a word \(Y_q\) of length
+\(39+q\) followed by one hole leads to \(z(q)\).
+\end{itemize}
+Thus the \(45\) pieces realize all \(256\) transitions.
+The total distance is \(825+q-p\), including the final hole.
+The first word can start with all labels ready, and subsequent
+words concatenate by their states. This proves (T).
+\end{proof}
+
+For clarity, the upper table can be found by starting with the
+zero row. From \((v,z)\) propose \((v+1,T_i(z))\) at a legal
+visit and \((\max(0,v-824),H(z))\) at a hole. For each score
+keep the coordinatewise minimal wait vectors, processing newly
+inserted rows until stable. For repeated wait vectors use the
+largest score and select target indices satisfying the displayed
+inequalities. Only the final table and the words are needed for
+verification.
+
+One-agent amplification with \(e=1\) gives a simple family.
+For \(t\ge0\) append to the team of Lemma~\ref{lem:strong}
+the periods \(825\cdot17^i+1\), \(0\le i<t\). Then
+\begin{equation}\label{eq:seventeen}
+                        \life(A)+1=825\cdot17^t+15.
+\end{equation}
+In particular, the nine-agent team ending with \(826\)
+can cover \(14\,039\) consecutive slots and fails at \(14\,040\).
+
+\subsection{Parameters and rounding}
+
+\begin{proof}[Proof of Theorem~\ref{thm:param}]
+The alphabet \(I_{16}\) carries four digits and has capacity three
+at separation six. Start with it and use the same block rule as in
+Section~\ref{sec:manual}. Each full step takes \(d=a-1\) at the
+current width \(a\), moving to width \(2a-1\). After \(s\) full
+steps the width is \(3\cdot2^s+1\), so we can stop at any desired
+width in the indicated range, shortening the last step if necessary.
+At the target width \(a\) the alphabet has precisely \(2^a\) phases.
+
+If the actual increments are \(d_1,\ldots,d_t\), then \(t\le s\),
+\(\sum d_i=a-4\), and \(a+4+t\) agents have been used. Starting
+with \((L_0,R_0)=(825,15)\), put \(D_i=2^{d_i}\) and
+\[
+ L_i=L_{i-1}(3D_i+1),\qquad R_i=R_{i-1}+(D_i-1)L_{i-1}.
+\]
+Amplifying with all remaining agents gives
+\[
+ \life(A)+1=L_t(2^a+1)^{k-a-4-t}+R_t .
+\]
+Since \(L_t\ge825\cdot 2^{a-4}3^t\) and \(2^a+1\ge3\),
+the first term alone gives~\eqref{eq:param}.
+Distinctness follows as in Proposition~\ref{prop:manual}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+More generally, take any \(s\ge0\) with
+\(s+10\le k\le6\cdot2^s+s+5\). Write
+\(n=k-s-3\) and \(a=\ceil{n/2}\). We have
+\(4\le a\le3\cdot2^s+1\) and \(k-a-4-s=\floor{n/2}-1\ge0\).
+The estimate
+\[
+                        825\cdot3^s\ge 2^{9+\ceil{3s/2}}
+\]
+holds at \(s=0,1\) and is preserved by adding two to \(s\).
+Use \(2^a+1\ge 2^a\) in~\eqref{eq:param} to get
+\begin{equation}\label{eq:balanced}
+ \log_2 f(k)\ \ge\ \floor{(k-s-3)^2/4}+5+\ceil{3s/2}.
+\end{equation}
+For \(k\ge12\), the choice \(s=\ell-1\) is admissible.
+Indeed \(\ell+9\le k\) for \(12\le k<16\) and
+\(\ell+9\le 2^\ell\) for \(\ell\ge4\).
+Also \(k<2^{\ell+1}=4\cdot2^s\). This gives~\eqref{eq:main}.
+\end{proof}
+
+\paragraph{Example.}
+At \(k=64\) take \(s=4\), \(a=29\). The increments
+\(3,6,12,4\) use \(37\) agents including the seed, leaving
+\(27\) amplifications. The exact value is
+\[
+ \life(A)+1=
+  2\,396\,977\,130\,625\cdot536\,870\,913^{27}
+                 +750\,070\,473\,915>2^{824}.
+\]
+No expansion of the covering word is required.
+
+\section{How far exact partitions can go}\label{sec:limit}
+
+We next allow arbitrary spacings that admit a partition of the
+integers into residue classes, one class per label. We impose no
+dyadic structure. Even when such a partition exists, the capped
+team may attain its parameters by quite different words. We first
+bound those parameters without assuming a choice of words.
+
+\begin{lemma}\label{lem:partition}
+Let a capped team of \(t\ge1\) labels have spacings \(b_i\)
+admitting such a partition, caps \(r_i\le M\) and parameters
+\((K,Q)\). Put \(D=\operatorname{lcm}_i b_i\). Then
+\[
+                   |Q|\le D\le2^{t-1},\qquad K\le 2t^2 M.
+\]
+\end{lemma}
+\begin{proof}
+We have \(\sum_i 1/b_i=1\) by counting modulo \(D\).
+We recall a short argument for the classical bound
+\(D\le2^{t-1}\), a special case of Porubsk\'y's theorem
+\cite[Theorem~3]{Porubsky}. By the Chinese remainder theorem a
+uniform residue modulo \(D\) is a vector of independent digits,
+one of size \(p\) for each copy of a prime \(p\) in \(D\).
+A residue class modulo a divisor of \(D\) fixes some digits
+and leaves the others free. Thus the digits are also independent
+conditional on the label of the partition.
+
+Project the centered real functions of each digit onto functions
+of the label by taking conditional expectations. Images for different
+digits are orthogonal, by both independence statements. Each projection
+is injective on that digit's space. Indeed, some class fixes the digit
+by the definition of \(D\). Vary just this digit at a point of the
+class. Every class met along the resulting line must fix the digit,
+as a free class would contain the entire line. All values of a function
+of that digit therefore occur as conditional expectations. The space
+of centered functions of the label has dimension \(t-1\), so
+\(\sum_{p^e\parallel D} e(p-1)\le t-1\). Since \(\log_2 p\le p-1\),
+this proves the classical bound.
+
+Put \(S=\max Q\) and \(H=\min_i b_i r_i\). Paint the integers using
+the partition and insert a hole after each \(H\) painted slots.
+Between holes, label \(i\) occurs at most \(\ceil{H/b_i}\le r_i\)
+times. Across holes its tight strings reset. Applying (U) to
+arbitrarily many of these runs yields \(K\ge H+1\).
+
+By Lemma~\ref{lem:life}, which also holds with caps, a longest run
+has length \(n=K+S-1\). If \(n<2D\), then \(3S\le n\) gives
+\(S<D\). Otherwise the saturation argument of
+Theorem~\ref{thm:block} applies with this l.c.m. \(D\).
+In the entire run each \(b_i\)-slot interval contains label \(i\)
+exactly once. Its visits form a single tight string.
+Choose \(i\) with \(b_i r_i=H\). The run cannot contain
+\(r_i+1\) disjoint intervals of length \(b_i\), so
+\(n<H+b_i\). Again \(S<D\), proving \(|Q|\le D\).
+
+Finally, every \(r_i\) successive gaps of label \(i\) have total
+length at least \(b_i r_i+1\). Grouping gaps in batches of \(r_i\)
+bounds the number of visits in \(N\) slots by
+\(Nr_i/(b_i r_i+1)+r_i\). Apply this bound to arbitrarily long
+words from (T) with constant phase. Since \(\min b_i\le t\),
+\[
+ \frac1K\ \ge\ 1-\sum_i\frac{r_i}{b_i r_i+1}
+ =\sum_i\frac{1}{b_i(b_i r_i+1)}
+ \ \ge\ \frac{1}{t(tM+1)}.
+\]
+This proves the remaining estimate.
+\end{proof}
+
+\begin{theorem}\label{thm:limit}
+Start with any fixed team with parameters \((L_0,P_0)\).
+Iterate Theorem~\ref{thm:implement}, at every step requiring only
+that the new compressed spacings admit an exact partition as above.
+Every resulting team of \(k\) agents satisfies
+\begin{equation}\label{eq:limit}
+              \log_2(\life(A)+1)\le
+                    \frac{(k-\log_2 k)^2}{4}+O(k),
+\end{equation}
+with an implicit constant depending only on the seed. For either seed of
+Lemmas~\ref{lem:seed} and~\ref{lem:strong} the maximum in this class has equality up to
+\(O(k)\), even if periods must be distinct.
+\end{theorem}
+\begin{proof}
+Write \(\log=\log_2\) throughout this proof. Let \(k_0\)
+be the seed size. For stages \(1\le i\le J\), write \(t_i\) for the
+number of added labels, \((K_i,Q_i)\) for their compressed parameters,
+and \(a_i\) for the logarithm of the resulting alphabet size, with
+\(a_0=\log|P_0|\). The digits have unique representations, so
+\(d_i=a_i-a_{i-1}=\log|Q_i|\).
+The caps are at most \(2^{a_{i-1}}\), the size of the old alphabet.
+Lemma~\ref{lem:partition} and \(|Q_i|\le K_i\) give
+\begin{equation}\label{eq:two}
+    d_i\le t_i-1,\qquad
+    d_i\le\log K_i\le a_{i-1}+1+2\log t_i .
+\end{equation}
+As \(\sum_i t_i=k-k_0\), Lemma~\ref{lem:life} gives
+\[
+ \log(\life(A)+1)\le \log(3L_0/2)+\sum_i\log K_i
+                       \le\sum_{i=0}^{J-1}a_i+O(k).
+\]
+It remains to account for the cost of building a large alphabet
+before using it repeatedly.
+
+Put \(u=a_J\) and \(E=\sum_i(t_i-1-d_i)\ge0\). Then
+\[
+                    J=k-k_0+a_0-u-E.
+\]
+We claim that \(a_i\le B\,2^i\) with \(B=C(a_0+E+1)\)
+for an absolute constant \(C\). Indeed,
+\(t_i\le a_{i-1}+E+2+2\log t_i\). Since
+\(2\log t\le t/2+4\) for \(t\ge1\),
+\(t_i\le2(a_{i-1}+E+6)\).
+Using \(d_i\le t_i\) gives
+\(a_i+E+6\le3^i(a_0+E+6)\).
+Thus \(\log t_i\le 1+\log(a_0+E+6)+(i-1)\log 3\).
+Substitute this into \(a_i\le2a_{i-1}+1+2\log t_i\),
+divide by \(2^i\) and sum. The convergence of
+\(\sum_{i\ge1}i2^{-i}\) proves the claim.
+
+We may suppose \(u>0\). Sum
+\(a_i\le\min(u,B\,2^i)\) using the geometric bound for the first
+\(\max(0,\floor{\log(u/B)})\) terms and the constant bound
+thereafter. The number of geometric terms is at most \(J\) by
+the claim at \(i=J\). Their sum is at most \(u\), so
+\[
+ \sum_{i=0}^{J-1}a_i
+ \le u\bigl(J-\log u+\log B+2\bigr)
+ \le u(k-u-\log u)+O(k).
+\]
+Here \(\log B-E\) is bounded above in terms of the seed alone,
+and \(u\le k+a_0\). Finally \(u\log(k/u)=O(k)\) uniformly in
+this range for \(k\ge1\). Completing the square in
+\(u(k-\log k-u)\) proves~\eqref{eq:limit}.
+The stages of Proposition~\ref{prop:manual} and
+Theorem~\ref{thm:main}, including single-agent amplifications,
+belong to this class. Both lower bounds differ from the right side of~\eqref{eq:limit} by only \(O(k)\).
+\end{proof}
+
+The restriction in Theorem~\ref{thm:limit} falls on the compressed
+spacings at each step. It does not require that the ordinary
+periods of the resulting team form a partition. We do not know
+whether other constructions can beat either of these two terms.
+
+
+
+\section{Adding arbitrary periods}\label{sec:reduce}
+
+The construction has an exact converse for a fixed base team.
+No potential assumption is needed on the added labels. This gives
+a finite-horizon reduction even when their periods are prescribed.
+
+\begin{theorem}\label{thm:reduce}
+Let \(A\) have parameters \((L,P)\) and let \(B\) be any list of
+additional positive periods. Write each \(p\in B\) uniquely as
+\(p=Lb+e\) with \(1\le e\le L\). Construct \(C\) by giving that
+label spacing \(b\) and cap \(\step_P(e)\). A zero spacing permits
+all positive gaps. A cap of one is equivalent to uncapped spacing
+\(b+1\). For each integer \(n\ge0\), \(A\cup B\) covers \(n\)
+slots if and only if, for some \(m\ge0\), \(C\) covers \(m\)
+slots and
+\[
+                         n+1\le L(m+1)+R .
+\]
+In particular, with the convention that infinite lifetimes
+correspond on both sides,
+\begin{equation}\label{eq:reduce}
+           \life(A\cup B)+1=L\bigl(\life(C)+1\bigr)+R.
+\end{equation}
+Here the union retains the separate labels.
+\end{theorem}
+\begin{proof}
+Enclose the covered word between two holes. Erase \(B\) and
+enumerate the holes of the remaining partial cover, including
+both endpoints. The \(m\) internal holes, in order, carry the
+word on \(B\). Just as in the upper half of
+Theorem~\ref{thm:implement}, (U) forces a gap of at least \(b\)
+in this word for period \(p\). At equality the assigned phase
+must rise by at least \(e\). The word is therefore legal for \(C\),
+and the endpoint inequality follows from (U).
+
+Conversely, place phases \(0,R\) at the two outer holes. At the
+internal holes assign an increasing \(e\)-separated chain along
+each tight string of each label. If \(e\le R\), the inequality
+\(2R+1\le L\) makes every longer gap sufficient. If \(e>R\),
+the cap is one, so use phase zero at every visit of that label.
+All its gaps are at least \(b+1\), giving at least \(L(b+1)\)
+elapsed slots at equal phases. Using (T) on these \(m+2\)
+phases now realizes a word of length \(L(m+1)+R-1\).
+Taking subintervals proves the result.
+\end{proof}
+
+For \(P=\{0\}\) the reduction simply replaces \(p\) by
+\(\ceil{p/L}\). In particular, \(L-1\) labels of period \(L\)
+have these parameters. At most \(L-1\) consecutive slots can be
+filled, and a fixed sequence of the labels followed by a hole
+can be repeated. This recovers the identical-period compression
+of Jalan~\cite[Theorem~3.1]{J}.
+
+\subsection{When is repeated amplification optimal?}\label{sec:three}
+
+Let \(M=|P|\). A single label of spacing \(1\) and cap \(c\)
+can fill any run of at most \(c\) slots. We can remove it from a
+mixed team of capped and uncapped labels by dividing all other
+spacings \(b\) by \(c+1\) and rounding up. Retain an existing cap
+only if \(c+1\) divides \(b\). Write \(U\) for the original team and \(V\)
+for the reduced team. Then
+\[
+                     \life(U)+1=(c+1)\bigl(\life(V)+1\bigr).
+\] Indeed, the gaps between the remaining
+visits, including the two outer holes, are at most \(c+1\).
+A tight compressed gap for a divisible spacing forces the original
+gap to be tight. Conversely, stretching \emph{every} gap to
+\(c+1\) preserves the required separations and the retained caps,
+and breaks tightness for each nondivisible spacing. Use the removed label in all remaining
+slots, including both end runs.
+
+\begin{theorem}\label{thm:three}
+For \(0\le t\le3\) the greatest finite value of
+\(\life(A\cup B)+1\) over all lists \(B\) of \(t\) added periods is
+\begin{equation}\label{eq:three}
+                        L(M+1)^t+R .
+\end{equation}
+If \(M\ge2\), normalize the compressed team by replacing cap one
+by an uncapped spacing one larger. Equality holds exactly when it
+can be reduced to the empty team by the removal rule above, each
+time removing a label of spacing \(1\) and cap \(M\).
+\end{theorem}
+\begin{proof}
+The value is attained by \(t\) successive amplifications.
+When \(M=1\), Theorem~\ref{thm:reduce} reduces the upper bound to
+\(f(t)=2^t\) for \(t\le3\) \cite[Theorem~3.5]{J},
+with \(f(0)=1\).
+Suppose \(M\ge2\). Normalize as in the statement. All finite caps
+are between \(2\) and \(M\), and we denote the absence of a cap by
+\(\infty\). A label with zero spacing or uncapped spacing one makes
+the lifetime infinite. By the removal rule and induction on \(t\)
+it remains only to show that, for \(1\le t\le3\), each failing team
+with all spacings at least two has first impossible length strictly
+less than \((M+1)^t\).
+
+For one label the answer is two. For two labels every word alternates.
+If a spacing exceeds two the word has length at most three.
+Otherwise at least one cap is finite, so the first impossible length
+is at most \(2(M+1)\).
+
+We prove the following sharper bound for three labels with minimum
+spacing at least two. In the mixed model allowing uncapped labels and every cap
+from \(2\) to \(M\), the largest finite first impossible length is
+\begin{equation}\label{eq:noone}
+                     \max\{2(M+1)^2,4M^2\} .
+\end{equation}
+Both quantities are strictly below \((M+1)^3\).
+Name the labels \(A,B,C\) locally in nondecreasing spacing order.
+
+\paragraph{The cases other than \((2,2,b)\).}
+If all spacings are at least three, every three consecutive slots
+must use all three labels. A spacing above three stops such a word
+by length five. Otherwise either a cycle is possible or a finite
+cap gives first impossible length at most \(3(M+1)\).
+For spacings \((2,b,b')\) with \(4\le b\le b'\), use the ordinary
+relaxation ignoring caps. Removing the first label divides the
+other spacings by two, rounded up. If \(b'>4\), the relaxed
+lifetime is at most seven. For \((2,4,4)\) every four consecutive
+slots must use the first label twice and the others once. In a
+word of length at least eight all three labels are tight by
+saturation. Thus a finite cap gives first impossible length at most
+\(4(M+1)\), and without caps there is a cycle.
+
+For \((2,3,b')\) with \(b'\ge4\), every gap between visits of \(C\)
+is at most four, since a word on \(A,B\) alone has length at most
+three. Equality forces \(ABA\) between those visits. If \(b'>4\)
+the first impossible length is at most eight. If \(b'=4\) and
+\(A,C\) are uncapped, repeat \(ABAC\). Otherwise there are at most
+\(M\) visits of \(C\), by its cap or because the \(2(j-1)\) visits
+of \(A\) between the first and last of \(j\) visits of \(C\) form a
+tight string. This gives the bound \(4(M+1)\).
+
+For \((2,3,3)\) repeat \(BCABACA\) when the first cap is at least
+three, and \(BCABACBACA\) when both remaining caps are at least
+three. The only residual case is bounded by caps \((2,2,\infty)\)
+up to symmetry. Here the longest word has length \(15\).
+A small reproducible check starts from the empty word and appends
+each label that respects its spacing and does not finish a forbidden
+triple. The numbers of words of lengths \(0\) through \(16\) are
+\[
+                       1,3,6,8,10,12,14,13,12,11,10,9,8,8,8,4,0.
+\]
+
+\paragraph{Two spacings equal to two.}
+Write the spacings as \(2,2,b\) and the caps as \(r\le s\)
+on \(A,B\), with cap \(c\) on \(C\). We may take \(r<\infty\)
+since otherwise \(AB\) repeats. A run between successive visits
+of \(C\), or an end run, alternates. Its length is at most \(2r+1\).
+Repeating \((AB)^r C\) is legal for \(b<2r+1\).
+
+If \(s=r\), the maximum run length drops to \(2r\). For
+\(b=2r+1\) the same periodic construction works if \(c=\infty\).
+Otherwise there are at most \(M\) occurrences of \(C\), since any
+repeated occurrences must be tight and \(b>2r+1\) forbids even a
+second one. Thus the first impossible length is at most
+\((2r+1)(M+1)\).
+
+Take \(r<s\). For \(b>2r+2\) at most one \(C\) occurs.
+For \(b=2r+2\) all internal runs must equal \(Z=B(AB)^r\).
+If \(c\) is finite there are at most \(M\) visits of \(C\).
+If \(c=\infty\) and \(s=\infty\), repeat \(ZC\).
+In the remaining case the \(B\)'s of all internal runs form
+a single tight string, so there are at most \(1+\floor{s/(r+1)}\le M\)
+visits of \(C\). All these cases give first impossible length at most
+\(2(r+1)(M+1)\).
+
+It remains to consider \(b=2r+1\). We may suppose \(c<\infty\)
+by the periodic word \((AB)^r C\). Every internal run is one of
+\[
+                  X=(BA)^r,\qquad Y=(AB)^r,\qquad Z=B(AB)^r.
+\]
+If the adjacent letters on either side of a \(C\) agree,
+the corresponding two tight strings join. If the letters differ,
+the strings of both labels reset. Thus \(X\) cannot be followed
+by \(Y\), and the transitions
+\[
+   Y\to X,\qquad Z\to X\ \text{or}\ Y\to Z,\qquad Z\to Z
+\]
+require \(s\ge2r,\ 2r+1,\ 2r+2\), respectively.
+
+If \(s<2r\), there can be at most one \(Z\), including possible
+end runs of this form. Indeed, between two \(Z\)'s a run that
+follows the first must be \(Y\), and every subsequent run up to the
+second must also be \(Y\). Each run other than \(Z\) has length
+at most \(2r\). The \(C\)'s split into at most two tight strings,
+hence there are at most \(2c\) of them. There are at most \(2c+1\)
+runs of at most \(2r\) slots each, with at most one extra slot in
+total. Thus the first impossible length is at most
+\[
+                (2c+1)(2r+1)+1\le(2M+1)(2M-1)+1=4M^2 .
+\]
+The right side is attained for \(M\ge3\), with \(r=M-1\) and
+\(s=c=M\), using \(M\) copies of \(X\), one \(Z\) and \(M\)
+copies of \(Y\), each consecutive pair separated by one \(C\).
+The preceding upper bound for these parameters proves finiteness.
+
+For \(s\ge2r\) and \(c\ge3\) repeat \(ZCYCXC\).
+For \(s\ge2r+1\) and \(c=2\) repeat \(ZCYC\).
+Otherwise \(s=2r\) and \(c=2\). Two internal \(Z\)'s would
+require at least two consecutive short runs between them,
+violating \(c=2\). There are at most four \(C\)'s. With at
+most one long internal run and two long end runs the first
+impossible length is at most \(5(2r+1)+3\le4M^2\), since
+\(M\ge2r\ge4\).
+
+Finally, \(r=M,\ s=\infty,\ c=M,\ b=2M+2\) gives the other
+term \(2(M+1)^2\) in~\eqref{eq:noone}. Separate \(M+1\)
+copies of \(Z\) by single \(C\)'s. The \(C\)'s form a tight
+string of length \(M\), and the earlier upper bound applies.
+This completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:equal}
+For \(M\ge2\) and \(0\le t\le3\), let \(\delta\) be the smallest
+distance between two distinct members of \(P\). Up to reordering,
+the maximizing additions are exactly
+\[
+             L(M+1)^i+e_i,\qquad 0\le i<t,\qquad 1\le e_i\le\delta .
+\]
+\end{corollary}
+\begin{proof}
+A cap of \(M\) requires and suffices that \(e_i\le\delta\).
+For the cap to survive \(i\) removals the original compressed
+spacing must be divisible by \((M+1)^i\). To have spacing one
+after those removals it must equal that power. The reverse follows
+by removing the labels in the indicated order.
+\end{proof}
+
+In particular the base \((3,4,5,6,7)\) has \(L=34,\ P=\{0,1\}\)
+by~\cite{Tripling}. The only maximizing additions are the first
+\(t\) entries of \(35,103,307\).
+
+\section{How many schedules are needed?}\label{sec:frontier}
+
+A library is a set of schedules on \(\Z\) such that every schedulable
+team of size \(k\) can use a member, after relabelling. We give two
+measures of the cost of such a library. Let \(\mathcal L(k)\) be its minimum
+cardinality. Let \(s(k)\) be the least uniform bound on the period
+of a repeating schedule for a schedulable team of size \(k\).
+Here a period is a length in slots, with the labels fixed on repetition.
+We will show in particular that
+\[
+ \log_2 \mathcal L(k)\ \ge\ \frac{k^2}{16}+\frac{3k}{8}\log_2 k-O(k),\qquad
+ \log_2 s(k)\ \ge\ \frac{k^2}{4}-O(k\log k).
+\]
+The order argument is the covering counterpart of the Pareto surfaces
+used by G\k{a}sieniec, Smith and Wild~\cite[Section~3, Theorem~3.1]{GSW}
+for the maximum-gap problem. The construction below concerns minimum gaps.
+
+\subsection{Two finite boundaries}
+Keep period vectors in nondecreasing order. We allow \(\infty\)
+as an entry of a schedulable vector to denote an unused label.
+Let \(\mathcal B_k\) be the minimal failing vectors of positive
+integers and \(\mathcal G_k\) the maximal schedulable vectors in
+\((\mathbb N_{>0}\cup\{\infty\})^k\), both in coordinatewise order.
+Call a member of \(\mathcal G_k\) \emph{full} if all entries are finite.
+
+\begin{lemma}\label{lem:surfaces}
+The two boundaries are finite. Every failing vector dominates
+a member of \(\mathcal B_k\), and every schedulable vector lies
+below a member of \(\mathcal G_k\). Moreover \(\mathcal L(k)=|\mathcal G_k|\),
+even if we insist on periodic library members.
+\end{lemma}
+\begin{proof}
+Put \(f(0)=1\). A period exceeding \(f(k-1)\) can be omitted
+in a perpetual feasibility test. When labels have already been
+omitted, use the monotonicity of \(f\) from~\cite[Theorem~3.5]{J}.
+Indeed, if the remaining team
+fails, consecutive visits of this label would have to be at most
+\(f(k-1)\) apart, and the label would have to occur unboundedly
+in both directions. Thus one may cap all large entries at
+\(f(k-1)+1\) when minimizing a failure and replace them by
+\(\infty\) when maximizing a success. This reduces both assertions
+to a finite ordered set.
+
+Each maximal success admits a periodic word by the finite state
+argument, applied to its finite entries. Such a word works throughout
+its lower set. Conversely take any schedule and sort its minimum
+return distances, using \(\infty\) for fewer than two visits.
+The schedule can serve only vectors below this sorted list, by
+matching the ordered entries. The list itself is schedulable.
+Indeed, finitely many isolated visits can be omitted by restricting
+to arbitrarily long intervals avoiding them, then using compactness.
+Consequently a single schedule cannot serve two different maximal
+successes. To apply this argument to a library for finite input periods,
+replace each \(\infty\) in a maximal success by \(f(k-1)+1\).
+Any sorted distance vector serving this finite input still gives
+the original maximal success after its large entries are replaced
+by \(\infty\).
+\end{proof}
+
+A member of \(\mathcal G_k\) with an infinite entry is precisely
+a member of \(\mathcal G_{k-1}\) followed by \(\infty\).
+For a full member, omitting even one label makes a perpetual
+schedule impossible. In particular the length of every cycle
+serving it is at least its largest entry.
+
+\subsection{Independent choices of tight-string lengths}
+
+\begin{lemma}\label{lem:multiplicity}
+Suppose that a sorted team \(A\) of size \(u\) has parameters
+\((L,P)\) and all its periods are at most \(L\). Let \(\mathcal C\)
+be any nonempty set of values of \(\step_P(e)\) that are at least
+two. For \(t\ge0\) and \(k=u+t+1\), both \(\mathcal B_k\) and
+the full part of \(\mathcal G_k\) have at least \(|\mathcal C|^t\)
+members. Each of the indicated maximal successes requires period
+at least \(L(1+\min\mathcal C)^t\).
+\end{lemma}
+\begin{proof}
+Choose \(c_0,\ldots,c_{t-1}\) freely in \(\mathcal C\).
+Write \(L_0=L\) and \(L_{i+1}=(c_i+1)L_i\). Adjoin in order
+the periods
+\[
+                         L_i+e_i,\qquad \step_P(e_i)=c_i.
+\]
+They increase strictly and the alphabet stays \(P\) by one-agent
+amplification. In particular \(1\le e_i\le R\). The largest
+single period that can now complete a perpetual team is \(L_t\).
+Constant phases in (T) give arbitrarily long covers after filling
+the holes, hence perpetual coverage by compactness. If a larger
+period worked, its visits
+would have to occur infinitely often and (U) would bound the
+accumulated excess of their gaps over \(L_t\) by \(R\).
+
+For failures use the \emph{least} \(e_i\) giving each \(c_i\), and
+append \(L_t+1\). With \(A\) fixed this tail is minimal failing.
+Decreasing its last entry suffices for perpetual coverage. Decreasing
+an earlier entry by one either reaches \(L_i\), which already
+suffices, or increases its capacity. The new scale after that
+step is at least \(L_{i+1}+L_i\). This is at least the very next
+period, since the next offset is at most \(R<L_i\), or one for the last period.
+Any minimal failing vector below the constructed vector must retain
+the whole tail. Otherwise restoring the original prefix would give
+a failure with a smaller tail, a contradiction.
+
+For successes take the \emph{greatest} such \(e_i\) and append \(L_t\).
+Increasing an earlier period by one decreases its capacity to
+some \(c'<c_i\), possibly one. The single-agent rule still applies,
+since \(e_i+1\le R+1\le L_i-R\), and a single cap of one gives
+parameters \((2,\{0\})\). The resulting prefix has first impossible
+length
+\[
+                       H=(c'+1)L_i+R<L_{i+1}.
+\]
+Mark all visits of the remaining labels, numbering the labels
+from \(j=0\). Consecutive marks are at distance at most \(H\),
+and label \(j\) has period at least \(3^j L_{i+1}\). On the
+sequence of marks its spacing is therefore at least \(3^j+1\).
+These spacings cannot cover all marks, since
+\[
+ \sum_{j\ge0}\frac1{3^j+1}
+ \ \le\ \frac12+\frac14+\sum_{j\ge2}3^{-j}
+ \ =\ \frac{11}{12}<1 .
+\]
+Indeed label \(j\) can account for at most \(N/(3^j+1)+1\)
+of any \(N\) consecutive marks. Divide by \(N\) and let it grow. A perpetual extension is thus impossible. Increasing
+the last period alone also fails, by the characterization of
+\(L_t\). Every maximal success above the constructed vector
+retains its tail, so it is full and has last period \(L_t\).
+
+In each construction the first different choice of \(c_i\) gives a
+different entry at that position. All resulting tails are distinct,
+which proves the claims.
+\end{proof}
+\subsection{The separation numbers of a product}
+
+Write \(\mathcal S(P)=\{\step_P(e):e\ge1\}\) for the set of
+available capacities, including one. Let \(S(P)=|\mathcal S(P)|\).
+We need many choices in Lemma~\ref{lem:multiplicity}.
+
+\begin{lemma}\label{lem:spectrum}
+Let \(P\) have minimum zero and maximum \(R\), with \(2R+1\le L\).
+For \(D\ge1\), \(j\ge0\), \(1\le e\le L\) and \(r=\step_P(e)\),
+\begin{equation}\label{eq:spectrum}
+             \step_{P+LI_D}(jL+e)
+                     =\ceil{\frac{Dr}{jr+1}} .
+\end{equation}
+Consequently \(S(P+LI_D)\le S(P)+O(\sqrt D\log(2D))\).
+If \(D=m^2\), \(m\ge2\), and \(\{1,\ldots,B\}\subseteq\mathcal S(P)\),
+the product realizes at least \(m\sum_{r=1}^B 1/r\)
+different capacities that are at least \(m\).
+\end{lemma}
+\begin{proof}
+The indices of the copies of \(P\) increase by at least \(j\)
+across each gap. Equality requires the low digit to increase by
+at least \(e\). Thus for \(u\) gaps the least possible index span is
+\(uj+\floor{u/r}\). Indeed, every \(r\) successive gaps need a
+strict increase over \(j\) at least once. For attainment, cycle
+through an \(e\)-separated list of \(r\) low digits in increasing
+order. Advance the copy index by \(j\) except at resets, where
+the advance is \(j+1\). A reset gives a sufficient gap since
+\(e\le R\le L-R\) for \(r>1\). For \(r=1\) the low digit stays
+fixed. The span is at most \(D-1\) precisely when
+\(u(j+1/r)<D\), or equivalently
+\(u\le\ceil{Dr/(jr+1)}-1\). This proves~\eqref{eq:spectrum}.
+
+For \(j=0\) there are at most \(S(P)\) choices.
+For \(1\le j\le\sqrt D\), put \(b=\ceil{\sqrt D/j}\).
+Values \(r\le b\) contribute at most \(b\) choices.
+For \(r>b\), the argument of the ceiling differs from
+\(D/j\) by \(D/(j(jr+1))\le b\), giving at most \(b+1\)
+further values. For \(j>\sqrt D\) all rounded values are at
+most \(\ceil{\sqrt D}\). Summation gives the upper bound.
+
+Finally choose \(1\le r\le B\) and \(0\le j\le\floor{(m-1)/r}\).
+Each \(r\) is available at some \(1\le e\le L\).
+The fractions \(r/(jr+1)\) are reduced and distinct, with
+denominators at most \(m\). They differ by at least \(1/m^2\),
+so multiplication by \(m^2\) and rounding up preserve
+distinctness. Every result is at least \(m\).
+For each \(r\) we have \(\ceil{m/r}\) choices of \(j\).
+\end{proof}
+
+\begin{theorem}\label{thm:many}
+For \(k\ge20\), set
+\[
+ \ell=\clog,\qquad n=k-\ell-5,\qquad x=\floor{(n+4)/8},
+ \qquad b=x(n-4x).
+\]
+Let \(B=2^{\floor{x/2}}\) and \(H_B=\sum_{i=1}^B 1/i\).
+There are at least
+\[
+                     (2^x H_B)^{n-4x}
+\]
+minimal failing vectors and at least as many full maximal
+successes of size \(k\), each of the indicated successes
+requiring a period of at least \(2^b\). Thus
+\begin{equation}\label{eq:many}
+ \min\{\log_2|\mathcal B_k|,\log_2\mathcal L(k)\}
+ \ \ge\ \frac{k^2}{16}+\frac{3k}{8}\log_2 k-O(k).
+\end{equation}
+For \(k\ge13\) and \(l=\floor{\log_2(k-1)}\), a separate
+worst-case bound on periods is
+\[
+          \log_2 s(k)\ \ge\
+          \floor{\frac{(k-3-l)^2}{4}}+\floor{\frac{3l+8}{2}} .
+\]
+\end{theorem}
+
+\begin{proof}
+Put \(d=2x\) and \(m=2^x\). First prepare an alphabet
+carrying at least \(d+1\) digits, admitting capacity three
+and having all capacities \(1,\ldots,B\). We claim this can
+be done with at most \(d+1+4+(\ell-2)\) agents.
+
+For \(x=1\) take Lemma~\ref{lem:strong} itself. For \(x=2\)
+use a single increment of two, reaching width six with eleven
+agents. For \(x=3,4\) reach width \(d+1\) by increments \(3\)
+or \(3,2\), respectively. The budget suffices since \(\ell\ge4\).
+For these four cases \(B\le4\), so the powers of two, together
+with one and three, suffice.
+
+For \(x\ge5\) put \(v=2\floor{x/2}\). First reach the odd
+width \(d+1-v\), which is at least seven, with at most
+\(\ell-3\) steps. This is possible by the proof of
+Theorem~\ref{thm:param}, since \(x< k/8<2^{\ell-2}\)
+and \(d-v\le x+1\le 3\cdot2^{\ell-3}\).
+After the full first step all full widths are odd, so any
+shortened step is at least two. We may therefore add a last
+block of width \(v\), since \(v\le d-v\).
+Its high digits form an interval of length \(2^v=B^2\).
+This interval has capacity \(r\) at spacing \(\ceil{B^2/r}\)
+for every \(1\le r\le B\), since
+\((r-1)\ceil{B^2/r}<B^2\le r\ceil{B^2/r}\).
+Lemma~\ref{lem:digits} transfers these capacities to the alphabet.
+
+Now use a further block of width \(d\). Its high digits form
+an interval of length \(m^2\). The team now has size
+\(u\le 2d+4+\ell\). Lemma~\ref{lem:spectrum} gives at least
+\(m H_B\) choices, all at least \(m\).
+Apply Lemma~\ref{lem:multiplicity} with \(t=k-u-1\ge n-4x\).
+This gives both counts and the simultaneous period bound.
+Since \(x=n/8+O(1)\), we have
+\[
+       b=n^2/16+O(1),\qquad
+       (n-4x)\log_2 H_B=(k/2)\log_2 k+O(k).
+\]
+Expanding \(n^2\) gives~\eqref{eq:many}.
+
+For the separate period bound take the team of size \(k-1\)
+in Theorem~\ref{thm:main}, with parameters \((L,P)\).
+Appending period \(L\) makes it schedulable. Every cycle
+must use this last label since the original team fails. Its
+period is at least \(L\), which by the proofs of
+Theorems~\ref{thm:param} and~\ref{thm:main} already satisfies
+the bound before adding the endpoint term.
+\end{proof}
+
+\subsection{Sharpness for the family of tails}
+
+We can quantify what is gained by allowing more choices in the
+preparation. Start with the team of Lemma~\ref{lem:strong}.
+Prepare a prefix by any sequence of blocks from
+Theorem~\ref{thm:block} implemented by Theorem~\ref{thm:implement},
+also allowing single-agent steps of any available capacity at
+least two. Then apply Lemma~\ref{lem:multiplicity} with any number
+of choices and finish with \(k\) agents. Count the different
+\emph{tails}, from the first period added by that lemma up to
+and including its last period. These are the entries that the
+lemma guarantees are unchanged in a boundary vector.
+Different tails of the same length force different boundary
+vectors. Count separately for failures and successes.
+
+\begin{proposition}\label{prop:countlimit}
+For either convention the number \(T(k)\) of different tails
+over all the indicated preparations satisfies
+\[
+     \log_2 T(k)=\frac{k^2}{16}+\frac{3k}{8}\log_2 k+O(k).
+\]
+\end{proposition}
+\begin{proof}
+The lower bound was proved with a single choice of prefix
+in Theorem~\ref{thm:many}. Write \(\log=\log_2\) for the upper
+bound. Regard every single-agent step up to, but excluding,
+the last period as a block of width \(d_i=0\). Start with
+\(a_0=4\) and put \(a_i=a_{i-1}+d_i\), so \(2^{a_i}\) is
+the alphabet size. If \(d_i>0\), the label of spacing two
+other than the critical label needs capacity at least
+\(4\cdot2^{d_i}/2\) by~\eqref{eq:caps}. Thus \(d_i+1\le a_{i-1}\)
+and \(a_i\le2a_{i-1}\). The number of stages \(J\), including
+the single-agent steps of the tail, satisfies
+\[
+              k=8+\sum_{i=1}^J(d_i+1)+1,\qquad
+              J=k-5-a,\qquad a=a_J.
+\]
+
+At width \(w\) the number of available capacities is
+\(O(w2^{w/4})\). Indeed, a positive-width block contributes at
+most \(O((1+d_i)2^{d_i/2})\) new values to the count by
+Lemma~\ref{lem:spectrum}. Each such \(d_i\) is at most \(w/2\)
+and their sum is at most \(w\). Zero-width steps leave the
+alphabet unchanged.
+
+The sequence of costs \(d_i+1\) and the position at which
+the tail starts have at most \(2^{O(k)}\) possibilities by
+composition counting. Once they are fixed, the critical cap
+at each stage determines the next scale and alphabet.
+The other caps and offsets are irrelevant to both quantities.
+Within the tail the required extreme offset is determined by
+the chosen cap and the failure or success convention.
+The logarithm of the number of choices is therefore at most
+\[
+ \frac14\sum_{i=0}^{J-1}a_i+J\log a+O(k)
+ \ \le\ \frac{a}{4}(J-\log a)+J\log a+O(k).
+\]
+For the second inequality sum \(a_i\le\min(a,4\cdot2^i)\)
+as in Theorem~\ref{thm:limit}. Substituting \(J=k-5-a\)
+and using \(a\log(k/a)=O(k)\) gives at most
+\[
+            \frac{a(k-a)}4+
+              \left(k-\frac{5a}{4}\right)\log k+O(k).
+\]
+Completing the square in \(a\) gives the result, since
+\((\log k)^2=O(k)\).
+\end{proof}
+
+This upper bound only counts the tails obtained by the stated
+procedure. The growth of the two entire boundaries could be faster.
+
+\section{Exact boundaries at small sizes}\label{sec:exact}
+
+For each size we give two lists. The first contains a finite
+lifetime for each minimal failure. The second supplies a repeating
+word for each maximal success. Together they certify the following
+values for \emph{all} positive integer periods, with repetitions allowed.
+
+\begin{theorem}\label{thm:catalogue}
+The two boundary sizes, the number of full maximal successes, the
+critical horizon and the worst shortest period are as follows.
+\[
+\begin{array}{r@{\qquad}rrrrr}
+\toprule
+ k & |\mathcal B_k| & \mathcal L(k) & \text{full} & f(k) & s(k)\\
+\midrule
+ 1 & 1 & 1 & 1 & 2 & 1\\
+ 2 & 1 & 2 & 1 & 4 & 2\\
+ 3 & 2 & 4 & 2 & 8 & 4\\
+ 4 & 4 & 8 & 4 & 16 & 8\\
+ 5 & 14 & 22 & 14 & 35 & 21\\
+ 6 & 72 & 84 & 62 & 103 & 48\\
+ 7 & 486 & 485 & 401 & 307 & 144\\
+ 8 & 4575 & 4074 & 3589 & 1606 & 318\\
+ 9 & 63\,256 & 52\,915 & 48\,841 & 14\,040 & 1600\\
+\bottomrule
+\end{array}
+\]
+For \(5\le k\le9\) the following are all the sorted teams with
+the largest finite lifetime. We also give the next distinct value
+and all its achievers for \(6\le k\le9\). We display
+\(h=\life+1\) in both columns.
+{\small
+\[
+\begin{array}{rrl@{\quad}rl}
+\toprule
+ k & h & \text{maximizers} & h & \text{runners-up}\\
+\midrule
+ 5 & 35 & (3,4,5,6,7) \\
+ 6 & 103 & (3,4,5,6,7,35) & 85 & (3,4,5,6,8,29)\\
+ 7 & 307 & (3,4,5,6,7,35,103) &253 &(3,4,5,6,8,29,85)\\
+ 8 & 1606 & (3,5,6,7,8,12,26,201) &1006 & (3,5,6,7,8,12,26,202)\\
+   & & & & (3,5,6,7,8,12,27,126)\\
+ 9 & 14\,040 & (3,4,6,8,13,16,18,56,826) & 12\,806 & (3,5,6,7,8,12,26,201,1601)\\
+\bottomrule
+\end{array}
+\]}
+\end{theorem}
+
+The critical horizons through six already appear in
+\cite{J,Tripling}. The change of maximizing family at eight is
+substantial. Extending \((3,4,5,6,7)\) by any three periods gives at
+most \(h=34\cdot3^3+1=919\) in the finite case, by
+Theorem~\ref{thm:three}. The six-agent seed gives \(25\cdot8^2+6=1606\).
+The runner-up at eight illustrates why one must look beyond the
+minimal failures. Increasing the last period of the winner by one
+already realizes the second level. At nine the maximizing
+family changes again. The maximum is~\eqref{eq:seventeen} at
+\(t=1\). The six-agent seed with three amplifications now
+gives the runner-up.
+
+\subsection{A proof by finite certificates}
+
+We give the verification argument for Theorem~\ref{thm:catalogue}.
+The files are in the \texttt{boundary} directory. The two checkers
+require only a C++17 compiler and the Python standard library.
+The search that produced the lists plays no role in their validity.
+
+\paragraph{Periodic words.}
+In a \texttt{live} file a trailing zero denotes an infinite period.
+The last field is a nonempty word. Its letters start at \texttt{A}
+for the first coordinate. The checker \texttt{check.py} scans two
+copies. It requires that precisely the finite labels occur and
+that their minimum return distances equal the respective entries.
+In particular it checks the join between copies. This proves
+feasibility throughout each lower set.
+
+\paragraph{Finite lifetimes.}
+The last field of every \texttt{fail} and \texttt{next} row is
+\(h\). The program \texttt{finite.cpp} recomputes it.
+One can use a wait for each label as in Lemma~\ref{lem:strong}.
+To reduce the size of the direct recursion we first compress a
+prefix of the labels. Its choice affects only the running time.
+
+\emph{The prefix graph.}
+Put a hole at each end of a covered word, just outside it, and
+erase all visits of labels outside the prefix. A graph vertex
+is the state of the prefix just after a hole. Start with all
+waits zero. Between holes, use any succession of legal prefix
+visits and then a hole transition. Give this edge the length
+of the succession plus one. For a fixed pair of states keep
+only the longest such edge. In any full word replace a shorter
+edge by a longest one, moving the rest of the word to the right.
+The prefix states at the join are unchanged and all suffix gaps
+are preserved or increased. The graph is built by ordinary wait
+transitions. A cycle of visits alone already gives a perpetual
+word and causes rejection. Otherwise topological order gives
+the longest edges, including the possibility of consecutive holes.
+
+\emph{Discarding further transitions.}
+Use the greatest relation \(v\preceq w\) with the property
+that each edge \(v\to v'\) can be matched by an edge \(w\to w'\)
+at least as long with \(v'\preceq w'\).
+Start with all pairs and delete a pair whenever it fails the
+test until none can be deleted. Any relation satisfying the
+rule survives every deletion, proving maximality.
+Identity and the composition of two such relations satisfy
+the rule, so \(\preceq\) is a preorder.
+
+In each row keep the maximal pairs of edge length and target
+in the product order, retaining one target per equivalence
+class in a tie. Every path can still be matched edge by edge
+with no distance decreased. Apply the matching rule and then
+replace the matching edge by a maximal one, preserving domination
+by transitivity. Longer gaps only relax suffix constraints.
+Conversely every retained edge has a realization from its stated
+source to its stated target. Thus both the finite maximum and
+unboundedness are preserved.
+
+\emph{The suffix recursion.}
+At a hole, after any suffix visit there, keep the prefix vertex
+\(v\) and the remaining waits \(z\) for the suffix labels.
+These waits measure distance from the current hole. A label
+just used has wait equal to its period. For an edge \(v\to w\)
+of length \(q\), form \(y_i=\max(0,z_i-q)\). We may finish at
+this new hole, gaining \(q\). Alternatively choose any suffix
+label \(i\) with \(y_i=0\), change \(y_i\) to its period,
+and gain \(q\) plus the optimum from \((w,y)\).
+Maximize over these options. At the all-ready start the result
+is the distance between the two exterior holes, exactly \(h\).
+A repeated state on a recursion path would give a cycle and
+causes rejection.
+
+Equal-period labels available at the same hole are interchangeable.
+If the last suffix label has positive wait \(z_j\), first
+compute the greatest distance possible without that label.
+If the result is less than \(z_j\), the label cannot be used
+even for its first return, so this distance is already optimal.
+A cycle in that auxiliary recursion would also give a perpetual
+continuation. Each key encodes the prefix vertex and all waits
+for the current suffix by mixed radices, with overflow checked.
+Hash collisions are resolved by comparing the full keys.
+
+\paragraph{Coverage of all integer periods.}
+Let \(T\) exceed the greatest finite entry in the two lists by
+one. In the order test, replace \(\infty\) and all entries at
+least \(T\) by \(T\). All comparisons of a finite input with
+the two boundaries are unchanged. The program checks that each
+list is an antichain and that no listed failure is below a
+listed success.
+
+It remains to exclude an uncovered nondecreasing vector from
+\([1,T]^k\). At a prefix of the vector retain the failures
+coordinatewise below that prefix and the successes above it,
+using only coordinates so far inspected. Let \(l\) be the lower
+bound on the next coordinate \(x\), initially one. If a retained
+failure ends at most at \(l\), or a retained success has only
+\(T\)'s left, all possible suffixes are covered. At the last
+coordinate the two sets cover an upper and a lower interval, so
+their union can be tested by a single comparison of endpoints.
+
+Otherwise recurse at \(x=l\) and at each \(x>l\) where a
+retained success drops out as \(x-1\) changes to \(x\).
+Indeed, between two drops, increasing \(x\) preserves the
+successes, can only add compatible failures, and restricts the
+allowed suffixes. It therefore suffices to test the left endpoint.
+The program represents the two retained sets by bit vectors.
+This sweep checks exact coverage. With the signs already certified,
+the two antichains must be the two boundaries.
+
+\paragraph{Extremal lifetimes.}
+Every failure dominates a listed minimal failure and its lifetime
+is at most that of the latter. To check ties, start with all
+minimal failures. At the current highest value, remove each
+achieving row and insert all its immediate increases, with
+values verified in the \texttt{next} files. The immediate increases
+are obtained by adding one at the last position of any block of
+equal entries. Every strictly larger sorted vector dominates
+one of them. For each level reported, the checker finds the
+displayed rows and verifies that all of their immediate increases
+have smaller values. Thus the equality lists are exhaustive and
+the procedure can continue to the next level.
+
+\paragraph{Shortest periods.}
+The supplied words prove the upper bounds for \(s(k)\).
+For \(k\le4\) a full maximal success has largest entry equal
+to the reported bound. At nine, a repeating word of length
+\(1600\) serves the team \((3,5,6,7,8,12,26,201,1600)\).
+Removing its last label gives the eight-agent maximizer of
+finite lifetime. Hence every repeating word must use that
+label and have length at least \(1600\). For \(5\le k\le8\)
+we compute the
+length of a shortest directed cycle for one team in each row.
+\[
+\begin{array}{rlrrr}
+\toprule
+k&\text{team}&\text{reachable states}&\text{retained}&
+  \text{shortest cycle}\\
+\midrule
+5&(3,5,5,5,7)&218&42&21\\
+6&(3,4,5,9,9,12)&2389&132&48\\
+7&(5,5,5,7,9,9,11)&11282&396&144\\
+8&(5,6,6,6,10,11,11,13)&114281&3048&318\\
+\bottomrule
+\end{array}
+\]
+Here \texttt{check.py} builds the entire reachable state graph
+from zero, with all ready labels tried and no prefix pruning.
+A directed cycle gives a repeating cover by reading its edge
+labels. Conversely, start from zero and read an admissible
+repeating word of length \(d\) for sufficiently many periods.
+The last \(\max_i a_i\) slots determine every wait. Hence the
+states \(d\) steps apart agree after the initial transient.
+A closed walk of length \(d\) contains a cycle of length at most
+\(d\). This proves the equivalence with directed girth.
+The program repeatedly deletes vertices without a remaining
+outgoing edge, then those without a remaining incoming edge.
+Neither operation can delete a cycle. Breadth-first search
+from every retained vertex now gives the lower bounds in the
+table. This completes the verification of
+Theorem~\ref{thm:catalogue}. \hfill\(\square\)
+
+\section{Hand proofs for five and six agents}\label{sec:five}
+
+Jalan asks explicitly for proofs by hand
+\cite[Section~8]{J}. Here we recover the value \(f(5)=35\)
+and the two-phase property of the five-agent team used in
+\cite{Tripling,Tensor}, without the state calculation in those notes.
+The numerical conclusions are theirs.
+
+\begin{proposition}\label{prop:five}
+The team \((3,4,5,6,7)\) has parameters \((34,\{0,1\})\).
+A covered word has length at most \(34\). At length \(34\) both
+end letters have period three, and at length \(33\) at least one does.
+\end{proposition}
+\begin{proof}
+Label these agents \(A,B,C,D,E\) in order. First look at words on
+\(A,B,C,D\). Every six-letter window contains exactly one \(D\)
+and at least one \(C\), since a word using \(A,B\) and just one
+of \(C,D\) has length at most four. Indeed in five slots the
+repeated letters would have to be \(A,B\), with the two \(B\)'s
+at the ends and no room for two \(A\)'s in the middle.
+Classify a six-letter window as follows.
+\[
+\begin{array}{cl}
+ X &\text{one \(C\), in the first half}\\
+ Y &\text{two \(C\)'s, necessarily at the ends}\\
+ Z &\text{one \(C\), in the second half}
+\end{array}
+\]
+In types \(X,Z\), both \(A,B\) occur twice. The \(B\)-positions
+are \(1,5\), \(1,6\) or \(2,6\). Thus, read from either end,
+the window starts with \(B\) or with \(\texttt{AB}\).
+In particular the single \(C\) lies in positions \(2,\ldots,5\).
+
+As the window slides one step the types never decrease in the
+order \(X<Y<Z\). An \(X\) cannot jump to \(Z\), since its \(C\)
+moves one position to the left. The only possible decrease to
+check is from \(Z\) to \(X\),
+with a single \(C\) in the middle of seven letters. The two end
+letters would be equal, since the counts do not change. They
+cannot be \(D\) by the end condition. They cannot be \(B\),
+which would require a third \(B\) between them. If both are
+\(A\), the third \(A\) must be at the central \(C\).
+
+Thus the only slides are \(XX,XY,YZ,ZZ\).
+There are at most two successive \(X\)'s, at most one \(Y\)
+and at most two successive \(Z\)'s, by the positions of \(C\).
+Nor can \(X,Y,Z\) occur in succession. The eight letters would
+have \(C\)'s at \(2,7\), forcing \(B\)'s at \(1,8\) by the
+end condition. The intervening \(Y\) contains another \(B\),
+which cannot fit. Thus every word without \(E\) has length
+at most eight. Two successive \(X\)'s give the unique word
+\(\texttt{ABCADBA}\). Indeed \(C\) is at position three, the
+ends must be \(A\), and the other \(A\) is at four.
+
+Now split at the \(E\)'s. Pieces of length at least six form
+one consecutive group, since every internal piece has that length.
+Across an \(E\) between two such pieces, compare the last window
+on the left with the first on the right. They cannot both be
+\(Y\). If neither is \(Y\), the nearest \(B\)'s are each
+at distance at most two from \(E\). Both distances must be two,
+forcing \(A\)'s at distance two from each other. Hence exactly
+one window is \(Y\). The spacing of \(C\) now forces the transition
+\(X\to Y\) or \(Y\to Z\).
+
+There are at most three long pieces. With at most two the
+whole length is at most \(5+8+8+5+3=29\). With three, they
+use only type \(X\), only \(Y\), and only \(Z\), respectively.
+The whole length is at most
+\[
+                      5+7+6+7+5+4=34 .
+\]
+If the first exterior piece and its adjacent \(X\)-piece
+both attain these bounds, the exterior piece precedes
+\(\texttt{EABCADBA}\). It must end in \(D\), so its first
+four letters use only \(A,B,C\) and start with \(A\).
+Reversal handles the other side. At length \(33\) at most
+one side loses a slot. This proves the endpoint assertions.
+
+In \(s\) consecutive runs between holes, each run contributes
+at most \(32\) plus one for each end occupied by \(A\).
+Across any hole at most one adjacent position can hold \(A\).
+Thus there are at most \(32s+(s-1)+2=33s+1\) occupied slots.
+The running maximum construction of Theorem~\ref{thm:block}
+gives (U).
+
+For (T) put
+\[
+ U_0=\texttt{ABCADEABCADBA},\quad
+ U_1=\texttt{DABCAEBACDAB},\quad J=\texttt{ECABDACE}.
+\]
+Between phases \(p,q\in\{0,1\}\), use
+\(U_p J\overline{U_{1-q}}\), with the bar denoting reversal.
+It has length \(33+q-p\). Direct inspection gives the required
+gaps in \(U_i J\) and \(J\overline{U_i}\) for both \(i\).
+At a hole the facing ends are those of
+\(\overline{U_1}\) and \(U_0\), or their reversed order with
+each word reversed. The distances across this hole for
+\(A,B,C,D,E\) are \(3,5,7,6,12\), respectively.
+The overlaps are long enough to check all gaps locally.
+\end{proof}
+
+\begin{proposition}\label{prop:fiveh}
+For \(1\le k\le4\) one has \(f(k)=2^k\), and \(f(5)=35\).
+The only sorted maximizer at five is \((3,4,5,6,7)\).
+\end{proposition}
+\begin{proof}
+Write \(h=\life+1\), allowing infinity. A period one suffices
+forever. With \(b-1\) copies of \(b\), remove these labels and
+divide the remaining periods by \(b\), rounding up. This divides
+\(h\) by \(b\) \cite[Theorem~3.1]{J}. Indeed those labels can
+fill \(b-1\) slots between successive remaining visits but never
+\(b\) slots. Compress to the remaining visits for the upper bound,
+and use blocks of \(b-1\) such labels in fixed order between and
+outside them for the lower bound. The ruler lists
+\(2,3,5,9,\ldots\) give \(h=2^k\) by this rule. Since
+\(b\le 2^{b-1}\), any such removal gives at most \(2^k\)
+in the finite case by induction through size five.
+
+For completeness, if all \(k\) periods are at least \(k\),
+each \(k\)-slot window is a permutation. Overlap forces repetition
+after \(k\) slots. Hence either all periods equal \(k\) or
+the length is at most \(2k-1\). This disposes of the remaining
+cases through size three. At size four with smallest period
+three and no removal, the list either fits the four-cycle or
+dominates \((3,4,4,5)\).
+
+Here are the four-label estimates needed at sizes four and five.
+For \((3,4,4)\) the longest pieces have length four and are
+\(\texttt{ABCA}\) and \(\texttt{ACBA}\), with \(A\) of period three.
+In five slots the other two labels would both need the endpoints
+if both repeated, and even one such pair leaves no room for two
+\(A\)'s in the middle. With a fourth label \(D\) of period five,
+every internal piece between \(D\)'s has length four, and two
+such pieces cannot be adjacent because of \(A\). Thus \(h\le13\)
+for \((3,4,4,5)\), allowing at most two \(D\)'s and end pieces
+of length at most three when both \(D\)'s occur. This completes
+the argument at size four.
+
+With period six on \(D\), there is at most one \(D\) and the two
+end pieces cannot both have length four. This gives \(h\le9\)
+for \((3,4,4,6)\). For \((3,4,5,5)\) the same four-letter
+description applies to the first three labels. Between two
+\(D\)'s the piece \(\texttt{ABCA}\) precludes even one letter
+before the first \(D\), by testing the three return distances.
+The reverse piece does the same at the right end. With two
+\(D\)'s this gives at most \(2+4+3=9\) slots, and with at most
+one \(D\) there are at most \(4+1+4=9\). Hence \(h\le10\).
+For \((3,5,5,5)\), each five consecutive slots require two
+\(A\)'s. In seven slots two \(A\)'s would both have to be in
+the middle three positions, whereas three \(A\)'s at \(1,4,7\)
+leave just one in the middle five. Thus \(h\le7\).
+
+At size five, appending a period strictly larger than any of
+these \(h\)-bounds permits at most one visit by the new label,
+so at most doubles the bound. Two more cases suffice.
+For \((4,4,5,5,7)\), an internal piece between sevens must
+have length six, since in the first four labels each four-slot
+window is a permutation and only the first two labels can repeat
+after four slots. Such a piece begins and ends with the two
+fours. Two consecutive pieces are impossible. Across the seven
+the two return gaps for the fours would sum to six instead of
+at least eight. Thus at most two sevens occur, giving \(h\le21\).
+For \((4,5,5,5,6)\) such pieces have length five and both ends
+must be the four, again forbidding consecutive pieces and giving
+\(h\le18\).
+
+To see directly that this list of cases suffices, write the
+remaining sorted periods as \(a,b,c,d,e\). Assume \(a\ge3\),
+\(b\ge4\), \(d\ge5\), \(e\ge6\), since otherwise removal or
+a cycle on at most five labels applies. Each row gives a possible
+upper team that works forever, or a lower team already proved to
+fail. The two tests in a row cover all possibilities in its range.
+\[
+\begin{array}{lll}
+\toprule
+\text{range}&\text{works if at most}&\text{fails if at least}\\
+\midrule
+a=3,\ c=4,\ d=5 &(3,4,4,5,13)&(3,4,4,5,14)\\
+a=3,\ c=4,\ d\ge6 &(3,4,4,9,9)&(3,4,4,6,10)\\
+a=3,\ b=4,\ c=d=5 &(3,4,5,5,10)&(3,4,5,5,11)\\
+a=3,\ d\ge6,\ c\ge5 &(3,6,6,6,6)&(3,4,5,6,7)\\
+a=3,\ b=d=5 &(3,5,5,5,7)&(3,5,5,5,8)\\
+a=b=4,\ c\ge5 &(4,4,6,6,6)&(4,4,5,5,7)\\
+a\ge4,\ b\ge5 &\text{none}&(4,5,5,5,6)\\
+\bottomrule
+\end{array}
+\]
+The omitted case \(a=b=c=4\) allows removal. In row order the
+six periodic words, with letters in order of periods, are
+\[
+\begin{array}{ll}
+\texttt{EABCDABCADBAC} & \texttt{EABCADBAC}\\
+\texttt{EDABCADBAC} & \texttt{EABCAD}\\
+\texttt{EBACDABECADBACEDABCAD} & \texttt{EBCADBEACBDA}.
+\end{array}
+\]
+Checking circular return distances proves the stated upper tests.
+Only the fourth row can have \(h=35\). For equality the team
+must cover a word of length \(34\) legal for \((3,4,5,6,7)\).
+In the proof of Proposition~\ref{prop:five}, the three long
+pieces then have lengths \(7,6,7\), with first piece
+\(\texttt{ABCADBA}\), middle piece starting and ending in
+\(C\), and four occurrences of \(E\). The first piece has
+tight gaps for \(A,B\). The middle piece gives a tight gap for
+\(C\) and the two surrounding \(E\)'s give one for \(E\).
+The \(D\) at the end of the first exterior piece is six slots
+from the next \(D\). Thus no period can be increased.
+\end{proof}
+
+\begin{proposition}\label{prop:six}
+One has \(f(6)=103\). The only sorted maximizer is
+\((3,4,5,6,7,35)\).
+\end{proposition}
+\begin{proof}
+Here we give a finite table proof of the known numerical value
+\cite{Tripling}. The tables in Appendix~\ref{app:six} can be
+checked with pencil and paper. They were produced and checked
+with a computer. The proof is independent of the search over
+wait states in Section~\ref{sec:exact}.
+
+Write \(a\le b\le c\le d\le e\le q\) and use letters
+\(A,B,C,D,E,F\), respectively. The removal rule from
+Proposition~\ref{prop:fiveh} gives \(h\le70\) in the finite case
+if it applies with a period at least two. A period one or a cycle
+on the first \(j\) letters with \(j\)-th period at most \(j\)
+gives an infinite cover. If \(a\ge6\) the permutation argument
+gives \(h\le12\) in the finite case. This leaves
+\[
+ 3\le a\le5,\qquad b\ge4,\qquad d\ge5,\qquad
+ e\ge6,\qquad q\ge7,\qquad
+ (a,c)\ne(4,4),\quad(a,d)\ne(5,5).
+\]
+The appendix checks that each such list lies above a row of
+Table~\ref{tab:bad6} or below a row of Table~\ref{tab:good6}
+in coordinatewise order. The latter rows work forever by their
+displayed circular words. We bound \(h\) for the former rows.
+
+Row 5 is the proposed maximizer. By Proposition~\ref{prop:five}
+and Theorem~\ref{thm:reduce}, its last label reduces to spacing one
+with cap two. Thus \(h=34\cdot3+1=103\). Any strict increase
+allows at most one \(F\). Indeed either the first five have
+\(h\le34\) by Proposition~\ref{prop:fiveh}, or the final period
+is at least \(36\). This gives \(h\le70\).
+
+For each other row, form the set \(W\) of legal words of length
+\(q-1\) on \(A,\ldots,E\). In any internal gap between two
+\(F\)'s, the first \(q-1\) letters read inwards from either
+end form a word of \(W\), called a face. Two faces \(x,y\)
+can meet at \(F\) when \(\bar x F y\) is legal, where a bar
+denotes reversal. Let \(U\) consist of faces in \(W\) that
+can meet some face in \(W\).
+Let \(V\) be the closure of \(U\) under the operation of appending
+one legal letter from \(A,\ldots,E\) and then dropping the first
+letter. Set
+\[
+                        T=U\cap\{\bar x:x\in V\}.
+\]
+With three \(F\)'s, the two faces at the middle one belong to \(U\).
+With four, the faces of the gap from \(F_2\) to \(F_3\)
+both belong to \(U\), and
+sliding from its other end shows that the reversed face belongs
+to \(V\). Hence both faces belong to \(T\). Applying this observation to the first four and the last four
+of five successive \(F\)'s gives two faces of \(T\) meeting at \(F_3\).
+
+No row under consideration permits a meeting within \(T\), as
+verified in the appendix. In particular every word uses at most
+four \(F\)'s. The first five letters therefore have finite lifetime,
+since in a sufficiently long word on them we could replace five
+letters at mutual distances at least \(q\) by \(F\)'s.
+Their first impossible length is at most \(34\) by
+Proposition~\ref{prop:fiveh}, since their period list differs
+from \((3,4,5,6,7)\). If \(U\) is empty, there are at most
+two \(F\)'s, so \(h\le3\cdot34=102\).
+
+Otherwise take a word of any given feasible length with as many
+\(F\)'s as possible. With \(t\ge1\) of them, the exterior pieces
+have length at most \(q-1\) and each interior piece has length
+at most \(2q-2\), since otherwise we could insert another \(F\)
+by relabelling a slot. Thus the word has length at most
+\(t(2q-1)\). If \(T\) is empty, \(t\le3\) and the table gives
+\(q\le15\), so \(h\le88\). If \(T\) is nonempty, \(t\le4\) and \(q\le12\)
+except in row 9, so \(h\le93\) outside this exception.
+In row 9 the first four letters have
+\(h\le9\) by Proposition~\ref{prop:five}, so the first five
+have \(h\le18\) since \(e=14\). Hence \(h\le5\cdot18=90\).
+All these bounds are strictly below \(103\).
+\end{proof}
+
+
+\section{Formal verification and scope}
+
+The Lean development defines a team as a finite number of labels
+and a positive period for each. Its predicate \texttt{Lifetime}
+requires a cover of length \(t\) and the impossibility of a cover
+of length \(t+1\). Taking subintervals excludes all longer covers.
+The formal results \texttt{parametric\_bound} and
+\texttt{quadratic\_bound} in \texttt{Growth.Strong} construct
+\(k\)-agent teams with distinct periods, exact finite lifetime
+\(t\), and the respective bounds on \(t+1\). The latter uses
+the integer power of two with exponent in~\eqref{eq:main}.
+Theorems \texttt{seventeenfold\_life} and \texttt{nine\_list}
+give~\eqref{eq:seventeen} and the concrete nine-agent example.
+Theorem \texttt{long\_period} constructs the periodic team and
+bounds every repeating word as in Theorem~\ref{thm:many}.
+Parallel results in the outer \texttt{Growth} namespace give
+the six-agent version.
+The translation to \(f(k)\) uses its definition. The formal theorem
+\texttt{Growth.System.compression} proves the finite-horizon
+equivalence of Theorem~\ref{thm:reduce} for every additional
+team. Theorems \texttt{compressed\_life} and
+\texttt{compressed\_unbounded} record the finite and unbounded
+consequences. The separation number is characterized by
+\texttt{Growth.Phases.capacity\_spec}. The class upper bound
+of Section~\ref{sec:limit}, the optimization over at most
+three additions and the counting theorems are paper proofs.
+The complete boundary calculations use the separate
+checkers in Section~\ref{sec:exact}.
+
+For a spacing \(e\) of capacity \(r\), the formal proof uses an
+increasing list of \(r\) admissible phases and a rank in
+\(\{0,\ldots,r-1\}\) increasing across every phase difference of
+at least \(e\). The former proves attainability and the latter
+bounds tight strings. In the dyadic proof, saturation of a full
+\(D\)-slot block is a bijection between slots and pairs consisting
+of a label and one of its \(D/b\) cells. In the contradiction at
+the end of Theorem~\ref{thm:block}, an injection would map
+\((sm+1)D\) positions into \((sm+1)D-1\) places. The checks for
+Lemmas~\ref{lem:seed} and~\ref{lem:strong} use reduction by
+the Lean kernel. For the first, a separate certificate checks
+all \(60\,480\) mixed-radix codes. It declares \(13\,195\)
+states active, verifies closure under visits and holes with
+the corresponding score inequalities and checks \(49\) words.
+Here the actual successor is used and no domination is needed.
+For the second, Lean checks the compressed table and all
+shared word pieces. The generators and search algorithms
+are not proof assumptions.
+
+\section*{Contributions and review status}
+
+Juan Camilo Osorio-Oviedo initiated this research, set its scope,
+requested verification and independent critical review, and authorized
+release subject to review. OpenAI Codex developed the new arguments,
+implemented the searches and formal proofs, and prepared the manuscript.
+Separate AI reviewer contexts were used for critical review.
+Human mathematical review and journal peer review are pending.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{GSW}
+L.~G\k{a}sieniec, B.~Smith and S.~Wild.
+Towards the \(5/6\)-density conjecture of pinwheel scheduling.
+\emph{ALENEX}, 2022. \arxiv{2111.01784}.
+
+\bibitem{J}
+A.~Jalan.
+Finite horizons in pinwheel covering: How long can a failing team keep going?
+\arxiv{2612.45509v1}, 24 December 2026.
+
+\bibitem{Porubsky}
+\v S.~Porubsk\'y.
+\href{https://dml.cz/dmlcz/108625}{Translated geometric progressions and covering systems}.
+\emph{\v Casopis pro p\v estov\'an\'i matematiky} \textbf{103}
+(1978), 141--146.
+
+\bibitem{Tripling}
+B.~Stone.
+Pinwheel covering: A tripling family and critical horizons beyond the
+dyadic scale. Research note, 30 December 2026.
+\href{https://github.com/blakestone-x/math/tree/3060808b7615d98d0bdb820f87117d25a4d5641e/Combinatorics/Jalan-PinwheelCovering-ExactTriplingCriticalHorizons-20261230}{Manuscript and certificates, commit \texttt{3060808b7615}}.
+
+\bibitem{Tensor}
+Independent research note, repository \texttt{blakestone-x/math}.
+Superexponential lower and double-exponential upper bounds for
+pinwheel covering critical horizons. 30 December 2026.
+\href{https://github.com/blakestone-x/math/tree/ec5b920aef0a6ce4138ed5e9f51b2e38ed4f6081/Combinatorics/Jalan-PinwheelCovering-SuperexponentialCriticalHorizon-PotentialTensorProduct-20261230}{Manuscript, sources and proofs, commit \texttt{ec5b920aef0a}}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\captionsetup{hypcap=false}
+\section{Hand tables for six agents}\label{app:six}
+
+Here are the details of the finite checks in
+Proposition~\ref{prop:six}. The largest local list contains
+\(92\) words up to interchanging labels of equal periods.
+The script \texttt{hand\_six.py} checks the tables independently
+of the dictionary below and of the general boundary algorithm. The accompanying worksheet
+\texttt{hand\_faces.txt} lists representatives, meeting partners
+and the shifts that supply the extra marks in \(V\).
+
+\paragraph{Reading a schedule.}
+One letter names the agent working in one slot. For instance,
+row~1 of Table~\ref{tab:good6} repeats \texttt{EABCDABCADBAC}.
+The \(A\)'s occupy slots \(2,6,9,12\), then slot \(15\) of
+the continued word. The cyclic gaps for \(A,B,C,D,E\) are
+\((4,3,3,3),(4,4,5),(4,5,4),(5,8),(13)\).
+Each gap meets its own lower bound. The unused \(F\) may
+have any period. The same schedule works for all
+coordinatewise smaller requirements.
+
+\paragraph{Listing the faces.}
+In rows \(1,2,4,25\) the respective bounds on \(h\) for the
+first four labels are \(13,9,10,7\) by
+Proposition~\ref{prop:fiveh}. In each case \(e\) is one larger
+and \(q\) is twice the bound plus one. Thus \(W\) is empty.
+In row 3 a word of length \(13\) needs at least two letters
+from \(D,E\), since the pieces on \(A,B,C\) have length at most
+four. The markers \(D,E\) must alternate. Three would require
+two consecutive pieces of length four, which clash at \(A\).
+With two markers, the three lengths must therefore be \(4,3,4\).
+The middle piece has \(A\) in its centre. Up to exchanging
+\(B,C\) and \(D,E\), this leaves \texttt{ABCADBACEABCA}.
+Its initial \(A\) rules out a meeting.
+
+For the other rows, excluding row 5, take the contiguous subwords
+of the following six words and their reversals, including
+the empty word.
+\[
+ \texttt{ACBAD}\quad \texttt{ACBDA}\quad
+ \texttt{ABCDAB}\quad \texttt{ABDCAB}\quad
+ \texttt{BACDAB}\quad \texttt{ABCADBAC}
+\]
+This is the full dictionary for \((3,4,5,6)\). To check it, start
+with all ordered triples of distinct letters. Append the letter
+missing from the last three or repeat \(A\) from three slots
+back, rejecting any too-early return. The counts from length
+zero through eight are \(1,4,12,24,30,24,12,4,2\), with no
+further extension. Filter by the actual periods. In the remaining
+cases with \(d=5\), the first three periods are \(4,4,5\) or
+\(4,5,5\). Every four-slot window is a permutation, so \(D\)
+cannot return five slots later. This proves that the dictionary
+suffices there too.
+
+List
+\[
+ X_0 E X_1 E\cdots E X_r,\qquad
+ 0\le r\le \ceil{(q-1)/e},\qquad
+ \sum |X_i|=q-1-r
+\]
+using dictionary entries with \(|X_i|\ge e-1\) for \(0<i<r\).
+Check consecutive pieces at each \(E\). Nonadjacent pieces are
+separated by at least \(e\) slots. The same test works at \(F\)
+for two faces. For each common letter add its two first positions
+counted outwards from the separator, starting at one. Reject if
+the sum is smaller than its period. A missing letter counts as
+infinity.
+
+\paragraph{Marking the faces.}
+Mark a word in \(U\) if it passes this test with some word
+of \(W\). For an equal-period group one can pair first positions
+in increasing and decreasing order. This maximizes the smallest
+sum by exchanging any two similarly ordered entries. When testing
+against a fixed face, it also suffices to retain componentwise
+maximal vectors of first positions, truncated at the respective
+periods minus one. Copy the marks to \(V\), propagating one step
+at a time by each legal append-and-drop operation. Mark \(x\)
+in \(T\) if it is in \(U\) and \(\bar x\) is in \(V\).
+Each orbit uses global permutations of labels within equal-period
+classes. The two words in a meeting can use different representatives
+of their respective orbits. A reversal
+must still be tested in its specified direction.
+
+\clearpage
+\begin{center}
+\captionof{table}{Lower teams and numbers of faces up to equal-period relabelling.
+Row 5 uses the two-phase construction.}\label{tab:bad6}
+\small
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{rlrrrr@{\qquad}rlrrrr}
+\toprule
+\(j\)&Periods&\(W\)&\(U\)&\(V\)&\(T\)&
+\(j\)&Periods&\(W\)&\(U\)&\(V\)&\(T\)\\
+\midrule
+1&\(3,4,4,5,14,27\)&0&0&0&0&27&\(3,5,5,6,8,14\)&1&0&0&0\\
+2&\(3,4,4,6,10,19\)&0&0&0&0&28&\(3,5,5,7,7,17\)&0&0&0&0\\
+3&\(3,4,4,10,10,14\)&1&0&0&0&29&\(3,5,5,7,8,11\)&14&5&5&0\\
+4&\(3,4,5,5,11,21\)&0&0&0&0&30&\(3,5,6,6,7,19\)&4&0&0&0\\
+5&\(3,4,5,6,7,35\)&--&--&--&--&31&\(3,5,6,6,8,13\)&4&0&0&0\\
+6&\(3,4,5,6,8,29\)&8&0&0&0&32&\(3,5,6,7,7,13\)&0&0&0&0\\
+7&\(3,4,5,6,9,23\)&4&0&0&0&33&\(3,5,6,7,8,10\)&32&12&13&4\\
+8&\(3,4,5,6,10,15\)&32&6&6&0&34&\(3,5,7,7,8,8\)&45&14&14&2\\
+9&\(3,4,5,6,14,14\)&72&35&35&6&35&\(3,6,6,6,7,13\)&0&0&0&0\\
+10&\(3,4,5,7,7,24\)&0&0&0&0&36&\(3,6,6,7,7,10\)&3&0&0&0\\
+11&\(3,4,5,7,8,19\)&4&0&0&0&37&\(3,6,7,7,7,8\)&7&5&5&3\\
+12&\(3,4,5,7,10,13\)&56&6&10&0&38&\(4,4,5,5,7,18\)&0&0&0&0\\
+13&\(3,4,5,7,12,12\)&92&10&16&0&39&\(4,4,5,5,8,13\)&0&0&0&0\\
+14&\(3,4,5,8,8,14\)&0&0&0&0&40&\(4,4,5,6,7,13\)&4&0&0&0\\
+15&\(3,4,5,8,9,13\)&16&8&8&0&41&\(4,4,5,7,8,9\)&36&7&11&2\\
+16&\(3,4,5,8,10,12\)&34&18&18&6&42&\(4,4,6,7,7,10\)&1&0&0&0\\
+17&\(3,4,5,10,11,11\)&56&7&8&0&43&\(4,4,7,7,7,9\)&1&0&0&0\\
+18&\(3,4,6,6,7,20\)&4&0&0&0&44&\(4,5,5,5,6,17\)&0&0&0&0\\
+19&\(3,4,6,6,9,14\)&4&0&0&0&45&\(4,5,5,5,7,11\)&4&1&1&0\\
+20&\(3,4,6,7,7,16\)&0&0&0&0&46&\(4,5,5,6,6,13\)&0&0&0&0\\
+21&\(3,4,6,7,8,14\)&6&3&3&0&47&\(4,5,5,6,7,9\)&18&7&8&0\\
+22&\(3,4,6,7,9,10\)&82&45&46&12&48&\(4,5,6,6,6,9\)&2&1&1&0\\
+23&\(3,4,7,7,7,11\)&1&0&0&0&49&\(4,5,6,7,7,7\)&48&16&19&3\\
+24&\(3,4,7,7,8,10\)&15&7&7&0&50&\(5,5,5,6,6,8\)&3&0&0&0\\
+25&\(3,5,5,5,8,15\)&0&0&0&0&51&\(5,5,6,6,6,7\)&4&2&2&0\\
+26&\(3,5,5,6,7,27\)&0&0&0&0&&&&&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Only eight rows give nonempty \(T\). In row 9 every such face
+has \(C\) in the first two positions. In rows \(16,22,33,41\)
+it has \(D\) in the first three. In rows \(34,37\) it begins
+with \(B\). These tests force a common letter at total distance
+less than its period. In row 49 every such face begins with
+\(B\) or \(C\) and has \(C\) by position four. Two starting
+\(B\)'s clash at \(B\), and every other pair clashes at \(C\).
+This verifies the nonmeeting assertion.
+
+For example, in row 37 the list \(W\), writing \(C,D,E\) in
+order of first appearance, is
+\[
+\begin{gathered}
+ \texttt{ABCADEA}\quad\texttt{ACBADEA}\quad
+ \texttt{ACDABEA}\quad\texttt{ACDAEBA}\\
+ \texttt{BACDAEB}\quad\texttt{BACDEAB}\quad
+ \texttt{BCADEAB}.
+\end{gathered}
+\]
+The last five are marked in \(U\). Shifting gives no new marks
+in \(V\), and only the last three survive in \(T\).
+In row 33 the extra \(V\)-mark is \texttt{BACEABDAC}.
+The four words of \(T\) are
+\[
+ \texttt{ADBACEABD}\quad\texttt{ADBAECABD}\quad
+ \texttt{DBACEABDA}\quad\texttt{DBAECABDA}.
+\]
+
+\clearpage
+\begin{center}
+\captionof{table}{Upper teams and circular words. A dash denotes an unused
+last label of arbitrary period.}\label{tab:good6}
+\begingroup
+\fontsize{9.4}{11.1}\selectfont
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{rll}
+\toprule
+\(i\)&Periods&One period of a cover\\
+\midrule
+1&\(3,4,4,5,13,\text{--}\)&\texttt{EABCDABCADBAC}\\
+2&\(3,4,4,5,26,26\)&\texttt{FABCDABCADBACEABCDABCADBAC}\\
+3&\(3,4,4,9,9,\text{--}\)&\texttt{EABCADBAC}\\
+4&\(3,4,4,9,18,18\)&\texttt{FABCADBACEABCADBAC}\\
+5&\(3,4,4,13,13,13\)&\texttt{AFBACDABCAEBACFABCADBACEABC}\\
+6&\(3,4,5,5,10,\text{--}\)&\texttt{EDABCADBAC}\\
+7&\(3,4,5,5,20,20\)&\texttt{FDABCADBACEDABCADBAC}\\
+8&\(3,4,5,6,7,34\)&\texttt{FBACDAEBACDABECABDACEABDACBAEDABCA}\\
+9&\(3,4,5,6,8,28\)&\texttt{FBACDAEBCADBACEABDACBAEDABCA}\\
+10&\(3,4,5,6,9,22\)&\texttt{DABECABDACBAEDABCAFBAC}\\
+11&\(3,4,5,6,13,14\)&\texttt{AEDABCAFBACDABECABDACFABDACB}\\
+12&\(3,4,5,7,7,23\)&\texttt{FABDCAEBACDABECABDACBAE}\\
+13&\(3,4,5,7,9,18\)&\texttt{FEABCADBACEABDACBA}\\
+14&\(3,4,5,7,11,12\)&\texttt{FACDABEACBADFABCAEBADCAB}\\
+15&\(3,4,5,9,9,12\)&\texttt{FADCABEACBADFABCAEBACDABFAECABDACBAEFABCADBACEAB}\\
+16&\(3,4,5,9,11,11\)&\texttt{BEACBAFDABCAEBACDABFACBAEDABCAFBACDA}\\
+17&\(3,4,5,10,10,11\)&\texttt{FACBADEABCAFBACDABECAB}\\
+18&\(3,4,6,6,8,19\)&\texttt{FBCADEABCADBAECABDA}\\
+19&\(3,4,6,6,13,13\)&\texttt{AFBACDABEACBADFABCADBAECABD}\\
+20&\(3,4,6,7,7,15\)&\texttt{FEABCADBAECABDA}\\
+21&\(3,4,6,8,8,13\)&\texttt{FDABCAEBADCABFEABCADBAECAB}\\
+22&\(3,4,9,9,9,9\)&\texttt{FABCADBAE}\\
+23&\(3,5,5,5,7,\text{--}\)&\texttt{EBACDABECADBACEDABCAD}\\
+24&\(3,5,5,5,14,14\)&\texttt{FCADBACEDABCADFBACDABECADBACFDABCADEBACDAB}\\
+25&\(3,5,5,6,7,26\)&\texttt{BAECABDACEBADCABEACDABFACD}\\
+26&\(3,5,5,6,13,13\)&\texttt{DABECADBACFABDACEBADCABFAC}\\
+27&\(3,5,5,7,7,16\)&\texttt{DBAECABDACEABFAC}\\
+28&\(3,5,5,10,10,10\)&\texttt{FCABDACEBA}\\
+29&\(3,5,6,6,7,18\)&\texttt{AEBACDABEACDABFACD}\\
+30&\(3,5,6,7,7,12\)&\texttt{ACEABDACFAEBACDABEACFADB}\\
+31&\(3,5,7,7,7,10\)&\texttt{FCBADEABCAFDBAECABDAFEBACDABEA}\\
+32&\(3,6,6,6,6,\text{--}\)&\texttt{EABCAD}\\
+33&\(3,6,6,6,12,12\)&\texttt{FABCADEABCAD}\\
+34&\(3,6,6,9,9,9\)&\texttt{FACDABEACFABDACEAB}\\
+35&\(3,7,7,7,7,7\)&\texttt{AFBACDAEFABCADE}\\
+36&\(4,4,5,5,7,17\)&\texttt{FABCDEABCDABECABD}\\
+37&\(4,4,5,7,7,12\)&\texttt{FABCEABDCABEFABCDABECABD}\\
+38&\(4,4,6,6,6,\text{--}\)&\texttt{EBCADBEACBDA}\\
+39&\(4,4,6,6,12,12\)&\texttt{FACBDAEBCADB}\\
+40&\(4,4,6,7,7,9\)&\texttt{FACBDAEBCAFDBACEBADFBCAEBDACBFEABCDABE}\\
+41&\(4,4,8,8,8,8\)&\texttt{FABCDABE}\\
+42&\(4,5,5,5,6,16\)&\texttt{FBACDEABCDAEBCAD}\\
+43&\(4,5,5,6,6,12\)&\texttt{FEABCDAEBCAD}\\
+44&\(4,5,5,8,8,8\)&\texttt{FACDBAECFABDCAEB}\\
+45&\(4,6,6,6,8,8\)&\texttt{FBACEDABFCADEBACFDABECAD}\\
+46&\(5,5,5,5,10,10\)&\texttt{FABCDEABCD}\\
+47&\(5,5,5,7,7,7\)&\texttt{BFCDABECFABDCEA}\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+\noindent
+For each used letter check consecutive return distances, including
+the distance from the last visit to the first visit in the next copy.
+For a letter occurring once this distance is the word length.
+
+\clearpage
+\begin{center}
+\captionof{table}{Comparison with lower and upper teams. Read the tests
+from left to right for increasing \(e\).}\label{tab:cuts6}
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllr@{\qquad}lllr}
+\toprule
+\(abc\)&\(d\)&Tests&End&\(abc\)&\(d\)&Tests&End\\
+\midrule
+\(344\)&\(5\)&\(1^{*}\enspace 2/1\)&\(1\)&\(356\)&\(8\text{--}9\)&\(34/33\)&\(22\)\\
+\(344\)&\(6\text{--}9\)&\(3^{*}\enspace 4/2\)&\(2\)&\(356\)&\(10+\)&&\(22\)\\
+\(344\)&\(10\text{--}13\)&\(5/3\)&\(3\)&\(357\)&\(7\)&\(31/23\)&\(34\)\\
+\(344\)&\(14+\)&&\(3\)&\(366\)&\(6\)&\(32^{*}\enspace 33/35\)&\(31\)\\
+\(345\)&\(5\)&\(6^{*}\enspace 7/4\)&\(4\)&\(366\)&\(7\text{--}9\)&\(34/36\)&\(22\)\\
+\(345\)&\(6\)&\(32^{*}\enspace 8/5\enspace 9/6\enspace 10/7\enspace 11/8\)&\(9\)&\(366\)&\(10+\)&&\(22\)\\
+\(345\)&\(7\)&\(12/10\enspace 13/11\enspace 14/12\)&\(13\)&\(367,377\)&\(7\)&\(35/37\)&\(34\)\\
+\(345\)&\(8\)&\(21/14\enspace 15/15\enspace 16/16\)&\(13\)&\(3bc\)&\(8+\)&&\(34\)\\
+\(345\)&\(9\)&\(15/15\enspace 16/16\)&\(13\)&\(445\)&\(5\)&\(38^{*}\enspace 36/38\enspace 39/39\)&\(39\)\\
+\(345\)&\(10\)&\(17/16\)&\(17\)&\(445,446\)&\(6\)&\(38^{*}\enspace 39/40\)&\(39\)\\
+\(345\)&\(11+\)&&\(17\)&\(445\)&\(7\)&\(37/40\enspace 41/41\)&\(41\)\\
+\(346\)&\(6\)&\(32^{*}\enspace 18/18\enspace 19/19\)&\(9\)&\(446\)&\(7\)&\(40/42\enspace 41/41\)&\(41\)\\
+\(346\)&\(7\)&\(20/20\enspace 21/21\enspace 22/22\)&\(22\)&\(447\)&\(7\)&\(41/43\)&\(41\)\\
+\(346\)&\(8\)&\(21/14\enspace 22/22\)&\(22\)&\(445\text{--}8\)&\(8\)&\(41/41\)&\(41\)\\
+\(346\)&\(9\)&\(22/22\)&\(22\)&\(44c\)&\(9+\)&&\(41\)\\
+\(347\)&\(7\)&\(31/23\enspace 22/24\)&\(22\)&\(455\)&\(5\)&\(42/44\enspace 46/45\)&\(45\)\\
+\(347\text{--}9\)&\(8\text{--}9\)&\(22/24\)&\(22\)&\(455\)&\(6\)&\(43/46\enspace 44/47\)&\(47\)\\
+\(34c\)&\(10+\)&&\(22\)&\(455\)&\(7\text{--}8\)&\(44/47\)&\(47\)\\
+\(355\)&\(5\)&\(23^{*}\enspace 24/25\)&\(25\)&\(455\)&\(9+\)&&\(47\)\\
+\(355\)&\(6\)&\(32^{*}\enspace 25/26\enspace 26/27\)&\(9\)&\(456,466\)&\(6\)&\(45/48\)&\(47\)\\
+\(355\)&\(7\)&\(27/28\enspace 28/29\)&\(29\)&\(4bc\)&\(7+\)&&\(49\)\\
+\(355\)&\(8\text{--}10\)&\(28/29\)&\(29\)&\(555\)&\(6\text{--}7\)&\(47/50\)&\(50\)\\
+\(355\)&\(11+\)&&\(29\)&\(555\)&\(8+\)&&\(50\)\\
+\(356\)&\(6\)&\(32^{*}\enspace 29/30\enspace 33/31\)&\(31\)&\(5bc\)&\(6+\)&&\(51\)\\
+\(356\)&\(7\)&\(30/32\enspace 34/33\)&\(22\)&&&&\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+\noindent
+Here \(n+\) means at least \(n\), and \(347\text{--}9\)
+means \(347,348,349\), subject to sorting. The five rows
+with variables in the first column have the following ranges.
+\[
+\begin{array}{lllll}
+34c &3bc&44c&4bc&5bc\\
+c\ge6 &b\ge5,\ c\ge7 &c\ge5 &b\ge5,\ c\ge6 &c\ge6
+\end{array}
+\]
+For a fixed first four entries begin at \(e_0=\max(d,6)\).
+A test \(i/j\) applies from \(e_0\) through the fifth entry of
+upper row \(i\). Up to its sixth entry the team lies below
+that row. Starting one higher it lies above lower row \(j\).
+It suffices to compare the largest \(e\) for the first assertion
+and the smallest \(e\) for the second. A star permits arbitrary
+\(q\) in this range of \(e\). For the next test take \(e_0\)
+one past the preceding range. Beyond the tests, or in the
+absence of tests, the team lies above the indicated end row.
+Check this at the remaining minimum \(e_0\) and \(q=\max(e_0,7)\).
+
+For instance, for \(345\) and \(d=6\) the star handles \(e=6\).
+For \(e=7,8,9\) the successive last feasible \(q\)'s are
+\(34,28,22\). For \(10\le e\le13\) the last feasible \(q\)
+is \(14\). At \(e\ge14\) lower row 9 applies.
+
+\end{document}

@@ -1,0 +1,874 @@
+First positions are counted away from the separator.
+A mate y certifies that reverse(y) F face is legal.
+A source x + c means append c to x, then drop its first letter.
+Compare words up to global permutations within each period class.
+Row 5 is treated separately in the text.
+
+Row 1  (3, 4, 4, 5, 14, 27)
+face | meeting partner | source of V | T
+
+Row 2  (3, 4, 4, 6, 10, 19)
+face | meeting partner | source of V | T
+
+Row 3  (3, 4, 4, 10, 10, 14)
+face | meeting partner | source of V | T
+ABCADBACEABCA | - | - | -
+
+Row 4  (3, 4, 5, 5, 11, 21)
+face | meeting partner | source of V | T
+
+Row 6  (3, 4, 5, 6, 8, 29)
+face | meeting partner | source of V | T
+ABCADEABCADBACEABDACBAEDABCA | - | - | -
+ABCADEABCADBACEABDACBAEDACBA | - | - | -
+ABCADEABCADBAECABDACBAEDABCA | - | - | -
+ABCADEABCADBAECABDACBAEDACBA | - | - | -
+ACBADEABCADBACEABDACBAEDABCA | - | - | -
+ACBADEABCADBACEABDACBAEDACBA | - | - | -
+ACBADEABCADBAECABDACBAEDABCA | - | - | -
+ACBADEABCADBAECABDACBAEDACBA | - | - | -
+
+Row 7  (3, 4, 5, 6, 9, 23)
+face | meeting partner | source of V | T
+ABCADBAECABDACBAEDABCA | - | - | -
+ABCADBAECABDACBAEDACBA | - | - | -
+ABCADEABCADBACEABDACBA | - | - | -
+ACBADEABCADBACEABDACBA | - | - | -
+
+Row 8  (3, 4, 5, 6, 10, 15)
+face | meeting partner | source of V | T
+ABCADBACEABDAC | - | - | -
+ABCADBACEABDCA | - | - | -
+ABCADBACEADBAC | - | - | -
+ABCADBACEADBCA | - | - | -
+ABCADBACEBADCA | - | - | -
+ABCADBACEBADCB | - | - | -
+ABCADBACEBDACB | - | - | -
+ABCADBAECABDAC | - | - | -
+ABCADBAECADBAC | - | - | -
+ABCADBECABDACB | - | - | -
+ABCADEABCADBAC | - | - | -
+ABCDABECABDACB | - | - | -
+ACBADEABCADBAC | BACDABECABDACB | U | -
+ACBDAECABDACBA | BACDABECABDACB | U | -
+ACDABECABDACBA | BACDABECABDACB | U | -
+ACDBAECABDACBA | BACDABECABDACB | U | -
+BACDABECABDACB | ACBADEABCADBAC | U | -
+BACDBAECABDACB | ACBADEABCADBAC | U | -
+BCADBACEABDACB | - | - | -
+BCADBACEABDCAB | - | - | -
+BCADBACEBADCAB | - | - | -
+BCADBACEBADCBA | - | - | -
+BCADBACEBDACBA | - | - | -
+BCADBAECABDACB | - | - | -
+BCADBECABDACBA | - | - | -
+BCDABECABDACBA | - | - | -
+CABDACBAEDABCA | - | - | -
+CABDACBAEDACBA | - | - | -
+CABDACEABDACBA | - | - | -
+CABDAECABDACBA | - | - | -
+CADBACEABDACBA | - | - | -
+CADBAECABDACBA | - | - | -
+
+Row 9  (3, 4, 5, 6, 14, 14)
+face | meeting partner | source of V | T
+ABCADBACEABDA | - | - | -
+ABCADBACEABDC | - | - | -
+ABCADBACEADBA | - | - | -
+ABCADBACEADBC | - | - | -
+ABCADBACEBADC | - | - | -
+ABCADBACEBDAC | - | - | -
+ABCADBAECABDA | - | - | -
+ABCADBAECADBA | - | - | -
+ABCADBECABDAC | - | - | -
+ABCADEABCADBA | - | - | -
+ABCDABECABDAC | - | - | -
+ABCDABECADBAC | - | - | -
+ABCDAEBCADBAC | - | - | -
+ABCDEABCADBAC | - | - | -
+ABDACBAEDABCA | CABDACBAEDABC | U | -
+ABDACBAEDACBA | CABDACBAEDABC | U | -
+ABDACEABDACBA | CABDACBAEDABC | U | -
+ABDAECABDACBA | CABDACBAEDABC | U | -
+ACBADEABCADBA | - | - | -
+ACBDAEBCADBAC | - | - | -
+ACBDAECABDACB | - | - | -
+ACBDEABCADBAC | - | - | -
+ACDABECABDACB | - | - | -
+ACDBAECABDACB | - | - | -
+ADBACEABDACBA | BCADBACEABDAC | U | -
+ADBAECABDACBA | CABDACBAEDABC | U | -
+BACDABECABDAC | - | - | -
+BACDABECADBAC | - | - | -
+BACDAEBCADBAC | - | - | -
+BACDBAECABDAC | - | - | -
+BACDBAECADBAC | - | - | -
+BACDEABCADBAC | - | - | -
+BCADBACEABDAC | ADBACEABDACBA | U | yes
+BCADBACEABDCA | ADBACEABDACBA | U | -
+BCADBACEADBAC | ADBACEABDACBA | U | yes
+BCADBACEADBCA | ADBACEABDACBA | U | -
+BCADBACEBADCA | ADBACEABDACBA | U | -
+BCADBACEBADCB | ADBACEABDACBA | U | -
+BCADBACEBDACB | ADBACEABDACBA | U | -
+BCADBAECABDAC | - | - | -
+BCADBAECADBAC | - | - | -
+BCADBECABDACB | - | - | -
+BCADEABCADBAC | - | - | -
+BCDABECABDACB | - | - | -
+CABDACBAEDABC | ABDACBAEDABCA | U | -
+CABDACBAEDACB | ABDACBAEDABCA | U | -
+CABDACBAEDBAC | ABDACBAEDABCA | U | -
+CABDACBAEDBCA | ABDACBAEDABCA | U | -
+CABDACBAEDCAB | ABDACBAEDABCA | U | -
+CABDACBAEDCBA | ABDACBAEDABCA | U | -
+CABDACBEADBAC | ABDACBAEDABCA | U | yes
+CABDACBEADBCA | ABDACBAEDABCA | U | -
+CABDACBEADCAB | ABDACBAEDABCA | U | -
+CABDACBEADCBA | ABDACBAEDABCA | U | -
+CABDACEABDACB | ABDACBAEDABCA | U | -
+CABDACEABDCAB | ABDACBAEDABCA | U | -
+CABDACEBADCAB | ABDACBAEDABCA | U | -
+CABDACEBADCBA | ABDACBAEDABCA | U | -
+CABDAEBCADBAC | ABDACBAEDABCA | U | yes
+CABDAECABDACB | ABDACBAEDABCA | U | yes
+CABDEABCADBAC | - | - | -
+CADBACEABDACB | ABDACBAEDABCA | U | -
+CADBACEABDCAB | ABDACBAEDABCA | U | -
+CADBACEBADCAB | ABDACBAEDABCA | U | -
+CADBACEBADCBA | ABDACBAEDABCA | U | -
+CADBACEBDACBA | ABDACBAEDABCA | U | -
+CADBAECABDACB | ABDACBAEDABCA | U | yes
+CADBECABDACBA | - | - | -
+CBADEABCADBAC | - | - | -
+CBDAECABDACBA | - | - | -
+CDABECABDACBA | - | - | -
+CDBAECABDACBA | - | - | -
+
+Row 10  (3, 4, 5, 7, 7, 24)
+face | meeting partner | source of V | T
+
+Row 11  (3, 4, 5, 7, 8, 19)
+face | meeting partner | source of V | T
+AEBCADBACEABDACBAE | - | - | -
+EABCADBACEABDACBAE | - | - | -
+EABCADBAECABDACBAE | - | - | -
+EABCADBAECABDACBEA | - | - | -
+
+Row 12  (3, 4, 5, 7, 10, 13)
+face | meeting partner | source of V | T
+ABCADBACEABD | - | - | -
+ABCADBACEBAD | - | - | -
+ABCADBAECABD | - | - | -
+ABCADBAECBAD | - | - | -
+ABCADBEACBAD | - | - | -
+ABCDABEACBAD | - | - | -
+ABCDABEACBDA | - | - | -
+ABCDABECABDA | - | - | -
+ABDCABEACBAD | - | - | -
+ABDCABEACBDA | - | - | -
+ABDCABEACDAB | - | - | -
+ABDCABEACDBA | - | - | -
+ABDCAEBACDAB | - | - | -
+ABDCAEBACDBA | - | - | -
+ACDABECABDAC | BACDABEACBAD | U | -
+ACDBAECABDAC | BACDABEACBAD | U | -
+ADBACEABDACB | - | - | -
+ADBACEABDCAB | - | - | -
+ADBACEBADCAB | - | - | -
+ADBACEBADCBA | - | - | -
+ADBAECABDACB | - | - | -
+ADBCAEBACDAB | - | - | -
+ADBCAEBACDBA | - | - | -
+ADBCAEBADCAB | - | - | -
+ADBCAEBADCBA | - | - | -
+BACDABEACBAD | ACDABECABDAC | U | -
+BACDABEACBDA | ACDABECABDAC | U | -
+BACDABECABDA | ACDABECABDAC | U | -
+BACDBAECABDA | ACDABECABDAC | U | -
+BADCABEACBAD | - | - | -
+BADCABEACBDA | - | - | -
+BADCABEACDAB | - | - | -
+BADCABEACDBA | - | - | -
+BADCAEBACDAB | - | - | -
+BADCAEBACDBA | - | - | -
+BCADBACEABDA | - | - | -
+BCADBACEABDC | - | - | -
+BCADBACEBADC | - | - | -
+BCADBAECABDA | - | - | -
+BCDABECABDAC | - | - | -
+CADBACEABDAC | - | - | -
+CADBACEABDCA | - | - | -
+CADBACEBADCA | - | - | -
+CADBACEBADCB | - | - | -
+CADBAECABDAC | - | - | -
+CDABECABDACB | - | ACDABECABDAC + B | -
+CDBAECABDACB | - | ACDBAECABDAC + B | -
+DABCAEBACDAB | - | - | -
+DABCAEBACDBA | - | - | -
+DABCAEBADCAB | - | - | -
+DABCAEBADCBA | - | - | -
+DABCAEBDACBA | - | - | -
+DABCEABDACBA | - | - | -
+DABECABDACBA | - | CDABECABDACB + A | -
+DBACEABDACBA | - | - | -
+DBAECABDACBA | - | CDBAECABDACB + A | -
+
+Row 13  (3, 4, 5, 7, 12, 12)
+face | meeting partner | source of V | T
+ABCADBACEAB | - | - | -
+ABCADBACEBA | - | - | -
+ABCADBAECAB | - | - | -
+ABCADBAECBA | - | - | -
+ABCADBEACBA | - | - | -
+ABCAEBACDAB | - | - | -
+ABCAEBACDBA | - | - | -
+ABCAEBADCAB | - | - | -
+ABCAEBADCBA | - | - | -
+ABCAEBDACBA | - | - | -
+ABCDABEACBA | - | - | -
+ABCDABEACBD | - | - | -
+ABCDABECABD | - | - | -
+ABCEABDACBA | - | - | -
+ABDCABEACBA | - | - | -
+ABDCABEACBD | - | - | -
+ABDCABEACDA | - | - | -
+ABDCABEACDB | - | - | -
+ABDCAEBACDA | - | - | -
+ABDCAEBACDB | - | - | -
+ABECABDACBA | - | DABECABDACB + A | -
+ACDABEACBAD | BACDABEACBA | U | -
+ACDABEACBDA | BACDABEACBA | U | -
+ACDABECABDA | BACDABEACBA | U | -
+ACDBAECABDA | BACDABEACBA | U | -
+ADBACEABDAC | - | - | -
+ADBACEABDCA | - | - | -
+ADBACEBADCA | - | - | -
+ADBACEBADCB | - | - | -
+ADBAECABDAC | - | - | -
+ADBCAEBACDA | - | - | -
+ADBCAEBACDB | - | - | -
+ADBCAEBADCA | - | - | -
+ADBCAEBADCB | - | - | -
+ADCABEACBAD | - | - | -
+ADCABEACBDA | - | - | -
+ADCABEACDAB | - | - | -
+ADCABEACDBA | - | - | -
+ADCAEBACDAB | - | - | -
+ADCAEBACDBA | - | - | -
+BACDABEACBA | ACDABEACBAD | U | -
+BACDABEACBD | ACDABEACBAD | U | -
+BACDABECABD | ACDABEACBAD | U | -
+BACDBAECABD | ACDABEACBAD | U | -
+BACDBAECBAD | ACDABEACBAD | U | -
+BACDBEACBAD | ACDABEACBAD | U | -
+BACEABDACBA | - | - | -
+BADCABEACBA | - | - | -
+BADCABEACBD | - | - | -
+BADCABEACDA | - | - | -
+BADCABEACDB | - | - | -
+BADCAEBACDA | - | - | -
+BADCAEBACDB | - | - | -
+BAECABDACBA | - | DBAECABDACB + A | -
+BCADBACEABD | - | - | -
+BCADBACEBAD | - | - | -
+BCADBAECABD | - | - | -
+BCADBAECBAD | - | - | -
+BCADBEACBAD | - | - | -
+BCDABEACBAD | - | - | -
+BCDABEACBDA | - | - | -
+BCDABECABDA | - | - | -
+BDCABEACBAD | - | - | -
+BDCABEACBDA | - | - | -
+BDCABEACDAB | - | - | -
+BDCABEACDBA | - | - | -
+BDCAEBACDAB | - | - | -
+BDCAEBACDBA | - | - | -
+CADBACEABDA | - | - | -
+CADBACEABDC | - | - | -
+CADBACEBADC | - | - | -
+CADBAECABDA | - | - | -
+CDABECABDAC | - | ACDABECABDA + C | -
+CDBAECABDAC | - | ACDBAECABDA + C | -
+DABCAEBACDA | - | - | -
+DABCAEBACDB | - | - | -
+DABCAEBADCA | - | - | -
+DABCAEBADCB | - | - | -
+DABCAEBDACB | - | - | -
+DABCAEBDCAB | - | - | -
+DABCEABDACB | - | - | -
+DABCEABDCAB | - | - | -
+DABECABDACB | - | CDABECABDAC + B | -
+DBACEABDACB | - | - | -
+DBACEABDCAB | - | - | -
+DBACEBADCAB | - | - | -
+DBACEBADCBA | - | - | -
+DBAECABDACB | - | CDBAECABDAC + B | -
+DBCAEBACDAB | - | - | -
+DBCAEBACDBA | - | - | -
+DBCAEBADCAB | - | - | -
+DBCAEBADCBA | - | - | -
+
+Row 14  (3, 4, 5, 8, 8, 14)
+face | meeting partner | source of V | T
+
+Row 15  (3, 4, 5, 8, 9, 13)
+face | meeting partner | source of V | T
+ABCDABEACBAD | - | - | -
+ABDCABEACBAD | - | - | -
+ABDCABEACBDA | - | - | -
+ABECABDACBAE | DABCAEBACDAB | U | -
+ADBCAEBACDAB | BAECABDACBAE | U | -
+ADBCAEBACDBA | BAECABDACBAE | U | -
+BACDABEACBAD | - | - | -
+BADCABEACBAD | - | - | -
+BADCABEACBDA | - | - | -
+BAECABDACBAE | ADBCAEBACDAB | U | -
+DABCAEBACDAB | ABECABDACBAE | U | -
+DABCAEBACDBA | ABECABDACBAE | U | -
+DABCAEBADCAB | ABECABDACBAE | U | -
+DABCAEBADCBA | ABECABDACBAE | U | -
+EABCADBACEAB | - | - | -
+EABCADBACEBA | - | - | -
+
+Row 16  (3, 4, 5, 8, 10, 12)
+face | meeting partner | source of V | T
+ABCADBACEAB | - | - | -
+ABCADBACEBA | - | - | -
+ABCADBAECAB | - | - | -
+ABCADBAECBA | - | - | -
+ABCADBEACBA | - | - | -
+ABCAEBACDAB | DABCAEBACDA | U | -
+ABCAEBACDBA | DABCAEBACDA | U | -
+ABCAEBADCAB | DABCAEBACDA | U | -
+ABCAEBADCBA | DABCAEBACDA | U | -
+ABCAEBDACBA | DABCAEBACDA | U | -
+ABCDABEACBA | - | - | -
+ABCEABDACBA | DABCAEBACDA | U | -
+ABDCABEACBA | - | - | -
+ABDCABEACBD | - | - | -
+ABECABDACBA | - | - | -
+ACDABEACBAD | BACEABDACBA | U | yes
+ADBCAEBACDA | BACEABDACBA | U | yes
+ADBCAEBACDB | BACEABDACBA | U | -
+ADCABEACBAD | BACEABDACBA | U | yes
+ADCABEACBDA | BACEABDACBA | U | yes
+BACDABEACBA | - | - | -
+BACEABDACBA | ACDABEACBAD | U | -
+BADCABEACBA | - | - | -
+BADCABEACBD | - | - | -
+BAECABDACBA | - | - | -
+BCDABEACBAD | - | - | -
+BDCABEACBAD | - | - | -
+BDCABEACBDA | - | - | -
+DABCAEBACDA | ABCAEBACDAB | U | yes
+DABCAEBACDB | ABCAEBACDAB | U | -
+DABCAEBADCA | ABCAEBACDAB | U | yes
+DABCAEBADCB | ABCAEBACDAB | U | -
+DBCAEBACDAB | ABCAEBACDAB | U | -
+DBCAEBACDBA | ABCAEBACDAB | U | -
+
+Row 17  (3, 4, 5, 10, 11, 11)
+face | meeting partner | source of V | T
+ABCADBACEA | - | - | -
+ABCADBACEB | - | - | -
+ABCADBAECA | - | - | -
+ABCADBAECB | - | - | -
+ABCADBEACB | - | - | -
+ABCADBECAB | - | - | -
+ABCADEABCA | - | - | -
+ABCADEACBA | - | - | -
+ABCAEBACDA | - | - | -
+ABCAEBACDB | - | - | -
+ABCAEBADCA | - | - | -
+ABCAEBADCB | - | - | -
+ABCAEBDACB | - | - | -
+ABCAEBDCAB | - | - | -
+ABCAEDABCA | - | - | -
+ABCAEDACBA | - | - | -
+ABCDABEACB | - | - | -
+ABCDABECAB | - | - | -
+ABCEABDACB | - | - | -
+ABCEABDCAB | - | - | -
+ABDCABEACB | - | - | -
+ABECABDACB | - | - | -
+ACBADEABCA | - | - | -
+ACBADEACBA | - | - | -
+ACBAEDABCA | BACDABEACB | U | -
+ACBAEDACBA | BACDABEACB | U | -
+ACDABEACBA | - | BACDABEACB + A | -
+ACEABDACBA | - | - | -
+ADCABEACBA | - | - | -
+AECABDACBA | - | - | -
+BACDABEACB | ACBAEDABCA | U | -
+BACDABECAB | ACBAEDABCA | U | -
+BACDBAECAB | ACBAEDABCA | U | -
+BACDBAECBA | ACBAEDABCA | U | -
+BACDBEACBA | ACBAEDABCA | U | -
+BACEABDACB | - | - | -
+BACEABDCAB | - | - | -
+BACEBADCAB | - | - | -
+BACEBADCBA | - | - | -
+BACEBDACBA | - | - | -
+BADCABEACB | - | - | -
+BAECABDACB | - | - | -
+BCADBACEAB | - | - | -
+BCADBACEBA | - | - | -
+BCADBAECAB | - | - | -
+BCADBAECBA | - | - | -
+BCADBEACBA | - | - | -
+BCAEBACDAB | - | - | -
+BCAEBACDBA | - | - | -
+BCAEBADCAB | - | - | -
+BCAEBADCBA | - | - | -
+BCAEBDACBA | - | - | -
+BCDABEACBA | - | - | -
+BCEABDACBA | - | - | -
+BDCABEACBA | - | - | -
+BECABDACBA | - | - | -
+
+Row 18  (3, 4, 6, 6, 7, 20)
+face | meeting partner | source of V | T
+ABCADEABCADBAECABDA | - | - | -
+ABCADEABCADBAECADBA | - | - | -
+ACBADEABCADBAECABDA | - | - | -
+ACBADEABCADBAECADBA | - | - | -
+
+Row 19  (3, 4, 6, 6, 9, 14)
+face | meeting partner | source of V | T
+ABCADBAECABDA | - | - | -
+ABCADBAECADBA | - | - | -
+ABCADEABCADBA | - | - | -
+ACBADEABCADBA | - | - | -
+
+Row 20  (3, 4, 6, 7, 7, 16)
+face | meeting partner | source of V | T
+
+Row 21  (3, 4, 6, 7, 8, 14)
+face | meeting partner | source of V | T
+ABCADBAECABDA | EABCADBAECABD | U | -
+ADBACEABDACBA | - | - | -
+DABCEABDACBAE | - | - | -
+DBACEABDACBAE | - | - | -
+EABCADBAECABD | ABCADBAECABDA | U | -
+EABCADBAECBAD | ABCADBAECABDA | U | -
+
+Row 22  (3, 4, 6, 7, 9, 10)
+face | meeting partner | source of V | T
+ABCADBAEC | - | - | -
+ABCADBEAC | - | - | -
+ABCADEABC | - | - | -
+ABCADEBAC | - | - | -
+ABCAEBADC | DABCAEBAD | U | -
+ABCAEBDAC | DABCAEBAD | U | -
+ABCAEDABC | DABCAEBAD | U | -
+ABCAEDBAC | DABCAEBAD | U | -
+ABCDABEAC | - | - | -
+ABCDAEBAC | - | - | -
+ABCEABDAC | DABCAEBAD | U | -
+ABCEADBAC | DABCAEBAD | U | -
+ACBADEABC | - | - | -
+ACBADEACB | - | - | -
+ACBADEBAC | - | - | -
+ACBADEBCA | - | - | -
+ACBAEDABC | DABCAEBAD | U | -
+ACBAEDACB | DABCAEBAD | U | -
+ACBAEDBAC | DABCAEBAD | U | -
+ACBAEDBCA | DABCAEBAD | U | -
+ACBDAEBAC | - | - | -
+ACBDAEBCA | - | - | -
+ACBDEABCA | - | - | -
+ACBEADBAC | DABCAEBAD | U | -
+ACBEADBCA | DABCAEBAD | U | -
+ACBEDABCA | - | - | -
+ACDABEACB | - | - | -
+ACEABDACB | DABCAEBAD | U | -
+ADBACEABD | BACEABDAC | U | yes
+ADBACEBAD | BACEABDAC | U | yes
+ADBAECABD | BACEABDAC | U | yes
+ADBAECBAD | BACEABDAC | U | yes
+ADBCAEBAD | BACEABDAC | U | yes
+ADBEACBAD | - | - | -
+BACDABEAC | - | - | -
+BACDAEBAC | - | - | -
+BACEABDAC | ADBACEABD | U | -
+BACEADBAC | ADBACEABD | U | -
+BCADBAECA | - | - | -
+BCADBAECB | - | - | -
+BCADBEACB | - | - | -
+BCADEABCA | - | - | -
+BCAEBADCA | ADBACEABD | U | -
+BCAEBADCB | ADBACEABD | U | -
+BCAEBDACB | ADBACEABD | U | -
+BCAEDABCA | ADBACEABD | U | -
+BCDABEACB | - | - | -
+BCEABDACB | ADBACEABD | U | -
+CABDAEBAC | - | - | -
+CABDAEBCA | - | - | -
+CABDAECAB | - | - | -
+CABDAECBA | - | - | -
+CABDEABCA | - | - | -
+CABDEACBA | - | - | -
+CABEADBAC | ADBACEABD | U | -
+CABEADBCA | ADBACEABD | U | -
+CABEADCAB | ADBACEABD | U | -
+CABEADCBA | ADBACEABD | U | -
+CABEDABCA | ADBACEABD | U | -
+CABEDACBA | ADBACEABD | U | -
+CADBAECAB | - | - | -
+CADBAECBA | - | - | -
+CADBEACBA | - | - | -
+CAEBADCAB | ADBACEABD | U | -
+CAEBADCBA | ADBACEABD | U | -
+CAEBDACBA | ADBACEABD | U | -
+CBADEABCA | - | - | -
+CBADEACBA | - | - | -
+CBAEDABCA | ADBACEABD | U | -
+CBAEDACBA | ADBACEABD | U | -
+CDABEACBA | - | - | -
+CDABEACBD | - | - | -
+CEABDACBA | - | BCEABDACB + A | -
+DABCAEBAD | ABCAEBADC | U | yes
+DABCAEBDA | ABCAEBADC | U | -
+DABCEABDA | ABCAEBADC | U | yes
+DABEACBAD | ABCAEBADC | U | yes
+DABEACBDA | ABCAEBADC | U | yes
+DABECABDA | ABCAEBADC | U | yes
+DBACEABDA | ABCAEBADC | U | yes
+DBAECABDA | ABCAEBADC | U | yes
+DBCAEBADC | ABCAEBADC | U | -
+
+Row 23  (3, 4, 7, 7, 7, 11)
+face | meeting partner | source of V | T
+ACBADEABCA | - | - | -
+
+Row 24  (3, 4, 7, 7, 8, 10)
+face | meeting partner | source of V | T
+ACBADEABC | - | - | -
+ACBADEBAC | - | - | -
+ACBAEDABC | DABEACBAD | U | -
+ACBAEDBAC | DABEACBAD | U | -
+ACBDAEBAC | - | - | -
+ACBEADBAC | DABEACBAD | U | -
+CABDAEBAC | - | - | -
+CABDAEBCA | - | - | -
+CABDEABCA | - | - | -
+CABEADBAC | ADBAECABD | U | -
+CABEADBCA | ADBAECABD | U | -
+CABEDABCA | ADBAECABD | U | -
+CBADEABCA | - | - | -
+CBAEDABCA | ADBAECABD | U | -
+EABCADBAE | - | - | -
+
+Row 25  (3, 5, 5, 5, 8, 15)
+face | meeting partner | source of V | T
+
+Row 26  (3, 5, 5, 6, 7, 27)
+face | meeting partner | source of V | T
+
+Row 27  (3, 5, 5, 6, 8, 14)
+face | meeting partner | source of V | T
+BACDABECADBAC | - | - | -
+
+Row 28  (3, 5, 5, 7, 7, 17)
+face | meeting partner | source of V | T
+
+Row 29  (3, 5, 5, 7, 8, 11)
+face | meeting partner | source of V | T
+ABCADEABCA | - | - | -
+ABCADEACBA | - | - | -
+ABCAEDABCA | DCABEACDAB | U | -
+ABCAEDACBA | DCABEACDAB | U | -
+ABDCAEBACD | - | - | -
+ADBACEABDA | - | - | -
+ADBACEABDC | - | - | -
+ADBAECABDA | - | - | -
+BADCABEACD | - | - | -
+BADCAEBACD | - | - | -
+BDCAEBACDA | - | - | -
+DBACEABDAC | ACBAEDABCA | U | -
+DBACEABDCA | ACBAEDABCA | U | -
+DBAECABDAC | ACBAEDABCA | U | -
+
+Row 30  (3, 5, 6, 6, 7, 19)
+face | meeting partner | source of V | T
+ABCDAEBACDABEACDAB | - | - | -
+ABCDAEBACDABEACDBA | - | - | -
+BACDAEBACDABEACDAB | - | - | -
+BACDAEBACDABEACDBA | - | - | -
+
+Row 31  (3, 5, 6, 6, 8, 13)
+face | meeting partner | source of V | T
+ABCDAEBACDAB | - | - | -
+BACDABEACDAB | - | - | -
+BACDABEACDBA | - | - | -
+BACDAEBACDAB | - | - | -
+
+Row 32  (3, 5, 6, 7, 7, 13)
+face | meeting partner | source of V | T
+
+Row 33  (3, 5, 6, 7, 8, 10)
+face | meeting partner | source of V | T
+ABCADEABC | - | - | -
+ABCADEBAC | - | - | -
+ABCAEDABC | - | - | -
+ABCAEDBAC | - | - | -
+ABCDAEBAC | - | - | -
+ABCEADBAC | - | - | -
+ACBADEABC | - | - | -
+ACBADEACB | - | - | -
+ACBAEDABC | DBACEABDA | U | -
+ACBAEDACB | DBACEABDA | U | -
+ADBACEABD | CABEADCAB | U | yes
+ADBAECABD | CABEADCAB | U | yes
+BACDABEAC | - | - | -
+BACDAEBAC | - | - | -
+BACEABDAC | - | DBACEABDA + C | -
+BACEADBAC | - | - | -
+BCADEABCA | - | - | -
+BCAEDABCA | - | - | -
+CABDAECAB | - | - | -
+CABDAECBA | - | - | -
+CABDEACBA | - | - | -
+CABEADCAB | ADBACEABD | U | -
+CABEADCBA | ADBACEABD | U | -
+CABEDACBA | ADBACEABD | U | -
+CADBAECAB | - | - | -
+CAEBADCAB | ADBACEABD | U | -
+CBADEABCA | - | - | -
+CBADEACBA | - | - | -
+CBAEDABCA | ADBACEABD | U | -
+CBAEDACBA | ADBACEABD | U | -
+DBACEABDA | ACBAEDABC | U | yes
+DBAECABDA | ACBAEDABC | U | yes
+
+Row 34  (3, 5, 7, 7, 8, 8)
+face | meeting partner | source of V | T
+ABCADEA | - | - | -
+ABCADEB | - | - | -
+ABCAEDA | - | - | -
+ABCAEDB | - | - | -
+ABCDAEB | - | - | -
+ABCDEAB | - | - | -
+ABCEADB | - | - | -
+ABCEDAB | - | - | -
+ABEACDA | - | - | -
+ABEACDB | - | - | -
+ABECADB | - | - | -
+ABECDAB | - | - | -
+ACBADEA | - | - | -
+ACBAEDA | DBAECAB | U | -
+ACDABEA | BAEDABC | U | -
+ACDAEBA | BAEDABC | U | -
+ACEABDA | - | - | -
+ACEADBA | - | - | -
+AEBACDA | - | - | -
+AECABDA | BADCABE | U | -
+AECADBA | BADCABE | U | -
+BACDABE | AEDABCA | U | -
+BACDAEB | AEDABCA | U | yes
+BACDEAB | - | - | -
+BACDEBA | - | - | -
+BACEABD | - | - | -
+BACEADB | - | - | -
+BACEDAB | - | - | -
+BACEDBA | - | - | -
+BAECABD | ADCABEA | U | -
+BAECADB | ADCABEA | U | -
+BAECDAB | ADCABEA | U | -
+BAECDBA | ADCABEA | U | -
+BCADEAB | - | - | -
+BCADEBA | - | - | -
+BCAEDAB | - | - | -
+BCAEDBA | - | - | -
+BCDAEBA | - | - | -
+BCEADBA | - | - | -
+BEACDAB | ADCABEA | U | yes
+BEACDBA | ADCABEA | U | -
+BECADBA | - | - | -
+CBADEAB | - | - | -
+CBAEDAB | ADBAECA | U | -
+EBACDAB | - | - | -
+
+Row 35  (3, 6, 6, 6, 7, 13)
+face | meeting partner | source of V | T
+
+Row 36  (3, 6, 6, 7, 7, 10)
+face | meeting partner | source of V | T
+ABCADEABC | - | - | -
+BACDAEBAC | - | - | -
+BCADEABCA | - | - | -
+
+Row 37  (3, 6, 7, 7, 7, 8)
+face | meeting partner | source of V | T
+ABCADEA | - | - | -
+ACBADEA | - | - | -
+ACDABEA | BAEDACB | U | -
+ACDAEBA | BAEDACB | U | -
+BACDAEB | AEDABCA | U | yes
+BACDEAB | AEDABCA | U | yes
+BCADEAB | AEDABCA | U | yes
+
+Row 38  (4, 4, 5, 5, 7, 18)
+face | meeting partner | source of V | T
+
+Row 39  (4, 4, 5, 5, 8, 13)
+face | meeting partner | source of V | T
+
+Row 40  (4, 4, 5, 6, 7, 13)
+face | meeting partner | source of V | T
+ADBCEABDCABE | - | - | -
+DABCEABDCABE | - | - | -
+EABCDABECABD | - | - | -
+EABCDABECADB | - | - | -
+
+Row 41  (4, 4, 5, 7, 8, 9)
+face | meeting partner | source of V | T
+ABCDABEC | - | - | -
+ABCDAEBC | - | - | -
+ABCDEABC | - | - | -
+ABCDEBAC | - | - | -
+ABCEABDC | DBACEBAD | U | -
+ABCEADBC | DBACEBAD | U | -
+ABCEDABC | - | - | -
+ABCEDBAC | - | - | -
+ACBDAEBC | - | - | -
+ACBDAECB | - | - | -
+ACBDEABC | - | - | -
+ACBDEACB | - | - | -
+ACBEADBC | DBACEBAD | U | -
+ACBEADCB | DBACEBAD | U | -
+ACBEDABC | - | - | -
+ACBEDACB | - | - | -
+ACDBAECB | - | - | -
+ACDBEACB | - | - | -
+ACEBADCB | DBACEBAD | U | -
+ACEBDACB | - | BACEBDAC + B | -
+CABDEABC | - | - | -
+CABDEACB | - | - | -
+CABDECAB | - | - | -
+CABDECBA | - | - | -
+CABEDABC | - | - | -
+CABEDACB | - | - | -
+CABEDCAB | - | - | -
+CABEDCBA | - | - | -
+CADBEACB | - | - | -
+CADBECAB | - | - | -
+CAEBDACB | - | BCAEBDAC + B | -
+CAEBDCAB | - | BCAEBDCA + B | -
+CDABECAB | - | - | -
+CEABDCAB | - | BCEABDCA + B | -
+DABCEABD | BACEBADC | U | yes
+DABECABD | BACEBADC | U | yes
+
+Row 42  (4, 4, 6, 7, 7, 10)
+face | meeting partner | source of V | T
+ACBDAEBCA | - | - | -
+
+Row 43  (4, 4, 7, 7, 7, 9)
+face | meeting partner | source of V | T
+CABDEABC | - | - | -
+
+Row 44  (4, 5, 5, 5, 6, 17)
+face | meeting partner | source of V | T
+
+Row 45  (4, 5, 5, 5, 7, 11)
+face | meeting partner | source of V | T
+ABCDAEBCAD | - | - | -
+ABCDAEBCDA | - | - | -
+ABCDEABCDA | - | - | -
+BACDEABCDA | DACBEADCBA | U | -
+
+Row 46  (4, 5, 5, 6, 6, 13)
+face | meeting partner | source of V | T
+
+Row 47  (4, 5, 5, 6, 7, 9)
+face | meeting partner | source of V | T
+ABCDAEBC | - | - | -
+ABCDEABC | - | - | -
+ABCEADBC | - | DABCEADB + C | -
+ABCEDABC | - | - | -
+BACDEABC | - | - | -
+BACDEBAC | - | - | -
+BACEDABC | DACBEADC | U | -
+BACEDBAC | DACBEADC | U | -
+BCADEBAC | - | - | -
+BCADEBCA | - | - | -
+BCAEDBAC | DACBEADC | U | -
+BCAEDBCA | DACBEADC | U | -
+BCDAEBCA | - | - | -
+BCEADBCA | DACBEADC | U | -
+BDACEBAD | - | - | -
+BDAECBAD | - | - | -
+DABCEADB | CABEDACB | U | -
+DABECADB | CABEDACB | U | -
+
+Row 48  (4, 5, 6, 6, 6, 9)
+face | meeting partner | source of V | T
+BCADEBAC | - | - | -
+CABDEACB | EABDCAEB | U | -
+
+Row 49  (4, 5, 6, 7, 7, 7)
+face | meeting partner | source of V | T
+ABCDAE | - | - | -
+ABCDEA | - | - | -
+ABDCAE | - | - | -
+ABDCEA | - | - | -
+ABDEAC | - | - | -
+ABDECA | - | - | -
+ACBDAE | - | - | -
+ACBDEA | - | - | -
+ACDBAE | BEACDB | U | -
+ACDBEA | BEACDB | U | -
+ACDEAB | - | - | -
+ACDEBA | - | - | -
+ADBCAE | - | - | -
+ADBCEA | - | - | -
+ADBEAC | - | CADBEA + C | -
+ADBECA | - | - | -
+ADCBAE | BEACDB | U | -
+ADCBEA | BEACDB | U | -
+ADCEAB | - | - | -
+ADCEBA | - | - | -
+ADEBAC | BCAEDB | U | -
+ADEBCA | BCAEDB | U | -
+ADECAB | BCAEDB | U | -
+ADECBA | BCAEDB | U | -
+BACDEA | - | - | -
+BACDEB | - | - | -
+BADCEA | - | - | -
+BADCEB | - | - | -
+BADECA | CAEBDA | U | -
+BADECB | CAEBDA | U | -
+BCADEB | AEDBAC | U | -
+BCDAEB | - | - | -
+BCDEAB | - | - | -
+BDACEB | ACEBAD | U | yes
+BDAECB | ACEBAD | U | -
+BDCAEB | AECBAD | U | yes
+BDCEAB | - | - | -
+BDEACB | - | - | -
+BDECAB | - | - | -
+CABDEA | - | - | -
+CADBEA | BAEDCA | U | yes
+CADEBA | BAEDCA | U | -
+DABCEA | - | - | -
+DABECA | - | - | -
+DACBEA | - | - | -
+DACEBA | - | BDACEB + A | -
+DAEBCA | - | - | -
+DAECBA | - | BDAECB + A | -
+
+Row 50  (5, 5, 5, 6, 6, 8)
+face | meeting partner | source of V | T
+ABCDEAB | - | - | -
+ABDCEAB | - | - | -
+ABDECAB | - | - | -
+
+Row 51  (5, 5, 6, 6, 6, 7)
+face | meeting partner | source of V | T
+ABCDEA | - | - | -
+ACBDEA | - | - | -
+ACDBEA | BEDACB | U | -
+ACDEBA | BEDACB | U | -
+Verified 47 circular words, 49 cuts, and 50 face rows. Row 5 uses the text proof.
